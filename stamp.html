@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<script type="module" crossorigin src="./assets/stamp-Bvjw_Qle.js"></script>
+<link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-CGguqr29.js">
+<link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-BonPLR5H.js">
+<link rel="modulepreload" crossorigin href="./assets/es-BvUI9fzx.js">
+<link rel="stylesheet" crossorigin href="./assets/stamp-DJIj7Zma.css">
+
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Cachet • Black Iris Cars</title>
+  <header>
+    <a href="./">BLACK IRIS &nbsp; / &nbsp; CARS</a><a href="./">← Contrats</a>
+  </header>
+  <main>
+    <small>ATELIER PDF</small>
+    <h1>Tampon externe</h1>
+    <p>
+      Votre document reste sur cet appareil. Déplacez le cachet au doigt ou à la
+      souris.
+    </p>
+    <label
+      >Document PDF, JPG ou PNG
+      <input
+        type="file"
+        accept="application/pdf,image/jpeg,image/png"
+        id="file"
+    /></label>
+    <p role="status" id="message"></p>
+    <section hidden id="editor">
+      <nav>
+        <button id="prev">←</button><strong id="count"></strong
+        ><button id="next">→</button>
+        <button id="place">Placer le cachet</button
+        ><button id="remove">Retirer</button>
+        <label
+          >Taille <input type="range" min="10" max="65" value="30" id="size"
+        /></label>
+        <button class="gold" id="save">Télécharger le PDF</button>
+      </nav>
+      <div id="paper">
+        <canvas id="page"></canvas
+        ><canvas id="seal" width="840" height="300" hidden></canvas>
+      </div>
+    </section>
+  </main>
+</html>
