@@ -367,7 +367,6 @@ body{background:#121315}#desk{width:min(100%,1000px);color:#eee;margin:28px auto
             </div>
         </div>
 
-        <div class="html2pdf__page-break"></div>
 
         <div class="a4-page" id="page-2">
             <h2 style="text-align: center; color: var(--primary); margin-top: 0; font-size: 15px; font-weight:800;">CONDITIONS GENERALES DE LOCATION</h2>
@@ -485,18 +484,15 @@ body{background:#121315}#desk{width:min(100%,1000px);color:#eee;margin:28px auto
         }
 
         // --- PDF GENERATION ---
-        function downloadPDF() {
+        async function downloadPDF() {
             document.body.classList.add('pdf-mode');
-            const element = document.getElementById('pdf-wrapper');
-            const clientName = document.getElementById('nom').value || "Client";
-            
-            html2pdf().set({
-                margin: 0,
-                filename: `Contrat_Black_Iris_Cars_${clientName}.pdf`,
-                image: { type: 'jpeg', quality: 1 },
-                html2canvas: { scale: 2, useCORS: true, windowWidth: 800 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            }).from(element).save().then(() => { document.body.classList.remove('pdf-mode'); });
+            try {
+                await window.exportPages();
+            } catch {
+                alert("Impossible de créer le PDF. Veuillez réessayer.");
+            } finally {
+                document.body.classList.remove('pdf-mode');
+            }
         }
 
         // --- SIGNATURE MODAL ---
