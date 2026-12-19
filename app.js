@@ -17,21 +17,38 @@ import {
   serverTimestamp,
   Timestamp,
 } from "firebase/firestore";
-import html2pdf from "html2pdf.js";
+import html2canvas from "html2canvas";
 window.exportPages = async () => {
   const { PDFDocument, PageSizes } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   for (const sheet of document.querySelectorAll("#pdf-wrapper .a4-page")) {
-    const canvas = await html2pdf()
-      .set({ html2canvas: { scale: 2, windowWidth: 840 }, pagebreak: { mode: [] } })
-      .from(sheet).toCanvas().get("canvas");
+    const canvas = await html2canvas(sheet, {
+      scale: 2,
+      windowWidth: 1000,
+      logging: false,
+      backgroundColor: "#fff",
+    });
     const image = await pdf.embedJpg(canvas.toDataURL("image/jpeg", 0.96));
     const page = pdf.addPage(PageSizes.A4);
-    page.drawImage(image, page.getSize());
+    const scale = Math.min(
+      page.getWidth() / image.width,
+      page.getHeight() / image.height,
+    );
+    page.drawImage(image, {
+      x: (page.getWidth() - image.width * scale) / 2,
+      y: page.getHeight() - image.height * scale,
+      width: image.width * scale,
+      height: image.height * scale,
+    });
   }
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([await pdf.save()], {type:"application/pdf"}));
-  link.download = "Contrat_Black_Iris_Cars_" + document.getElementById("num_contrat").value + ".pdf";
+  link.href = URL.createObjectURL(
+    new Blob([await pdf.save()], { type: "application/pdf" }),
+  );
+  link.download =
+    "Contrat_Black_Iris_Cars_" +
+    document.getElementById("num_contrat").value +
+    ".pdf";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 };
@@ -58,6 +75,7 @@ function openContract(data) {
     i.disabled = i.type === "radio" || i.tagName === "SELECT";
   });
   if (data.signature) show(data.signature);
+  window.scrollTo(0, 0);
 }
 function fit() {
   if (!document.body.classList.contains("pdf-mode"))
@@ -81,7 +99,7 @@ function draw() {
             ? "Expirés"
             : "En attente";
     totals[state]++;
-    const title = [v.num_contrat, v.nom, v.prenom].join(" ");
+    const title = [v.num_contrat, v.nom, v.prenom, v.immatriculation].join(" ");
     if (!title.toLowerCase().includes($("search").value.toLowerCase()))
       continue;
     const row = document.createElement("article"),
@@ -111,12 +129,27 @@ function draw() {
           );
       });
     }
+    if (!d.signature)
+      button("Consulter", () => {
+        openContract(d);
+        $("client-signature-btn").style.display = "none";
+        $("download").hidden = false;
+        $("client-panel").querySelector("div").textContent =
+          "Aperçu • " + state;
+      });
     if (d.signature) button("Voir le PDF", () => openContract(d));
     rows.append(row);
   }
-  $("stats").textContent = Object.entries(totals)
-    .map(([s, n]) => n + " " + s)
-    .join("   ·   ");
+  $("stats").replaceChildren(
+    ...Object.entries(totals).map(([name, n]) => {
+      const card = document.createElement("div"),
+        count = document.createElement("b");
+      count.textContent = n;
+      card.append(count, name);
+      return card;
+    }),
+  );
+  if (!rows.children.length) rows.textContent = "Aucun contrat trouvé";
 }
 async function start() {
   const app = initializeApp({
@@ -160,14 +193,22 @@ async function start() {
     await signOut(auth);
     location.reload();
   };
+  let stop;
   onAuthStateChanged(auth, (user) => {
+    stop?.();
     if (!user) {
+      if (records.length || !$("dashboard").hidden) {
+        location.reload();
+        return;
+      }
       $("login").hidden = false;
-      notice("Espace privé • Administration");
+      notice(
+        "Connectez-vous avec le compte Google de l’agence pour accéder à vos contrats.",
+      );
       return;
     }
     $("login").hidden = true;
-    onSnapshot(
+    stop = onSnapshot(
       contracts,
       (s) => {
         $("dashboard").hidden = false;
@@ -189,6 +230,8 @@ async function start() {
     $("pdf-wrapper").style.display = "flex";
     $("num_contrat").value = String(Date.now()).slice(-8);
     notice("Nouveau contrat");
+    $("rabat_le").value = new Date().toLocaleDateString("fr-FR");
+    window.syncFields();
   };
   $("deadline").onchange = () =>
     ($("link-expiry-select").disabled = !!$("deadline").value);
@@ -202,6 +245,7 @@ async function start() {
     const end = $("deadline").value
       ? Date.parse($("deadline").value)
       : Date.now() + 60000 * Number($("link-expiry-select").value);
+    if (!d.num_contrat.trim()) return alert("Numéro de contrat requis");
     if (!d.nom.trim() || !(end > Date.now()))
       return alert("Nom et expiration future requis");
     const stamp = $("agency-stamp").style;
@@ -213,6 +257,7 @@ async function start() {
         expires: Timestamp.fromMillis(end),
         status: "pending",
         payload: {
+          version: 3,
           d,
           s: stamp.display === "block",
           t: stamp.top,
@@ -220,6 +265,11 @@ async function start() {
           sc: currentStampScale,
         },
       });
+      $("actions").style.display = "none";
+      $("issue").parentElement.style.display = "none";
+      $("progress").textContent =
+        "Contrat enregistré. Les champs sont verrouillés.";
+      $("client-signature-btn").style.display = "none";
       $("short-link-result").value = url(ref.id);
       $("link-result-container").style.display = "block";
       document
@@ -234,3 +284,39 @@ async function start() {
 start().catch(() =>
   notice("Ce lien est expiré, déjà utilisé ou indisponible."),
 );
+
+for (const i of [1, 2]) {
+  $("import" + i).onclick = () => {
+    const pick = document.createElement("input");
+    pick.type = "file";
+    pick.accept = "image/*,application/pdf";
+    pick.onchange = async () => {
+      const f = pick.files[0];
+      if (!f) return;
+      const buttons = ["import1", "import2", "issue"].map($);
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const { importDriver } = await import("./reader.js");
+        await importDriver(f, i === 2);
+      } catch {
+        $("progress").textContent = "Module indisponible. Rechargez la page.";
+      } finally {
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    };
+    pick.click();
+  };
+}
+$("copy").onclick = async () => {
+  $("short-link-result").select();
+  try {
+    await navigator.clipboard.writeText($("short-link-result").value);
+    $("copy").textContent = "Copié";
+  } catch {
+    document.execCommand("copy");
+  }
+};
+$("stamp").onclick = () => {
+  const style = $("agency-stamp").style;
+  style.display = style.display === "block" ? "none" : "block";
+};

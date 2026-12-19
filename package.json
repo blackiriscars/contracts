@@ -22,9 +22,11 @@
   "homepage": "https://github.com/blackiriscars/contracts#readme",
   "dependencies": {
     "firebase": "^13.5.1",
+    "html2canvas": "^1.4.1",
     "html2pdf.js": "^0.14.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
+    "tesseract.js": "^6.0.1",
     "vite": "^8.4.4"
   },
   "devDependencies": {

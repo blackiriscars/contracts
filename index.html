@@ -1,373 +1,29 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Portail - Black Iris Cars</title>
-    
-
-    <style>
-body.pdf-mode #pdf-wrapper{zoom:1!important}
-
-        :root {
-            --primary: #0f172a; 
-            --accent: #2563eb; 
-            --accent-hover: #1d4ed8;
-            --bg-main: #e2e8f0;
-            --bg-paper: #ffffff;
-            --border: #cbd5e1;
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-            --danger: #ef4444;
-            --success: #10b981;
-        }
-
-        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        
-        body {
-            background-color: var(--bg-main);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: var(--text-dark);
-            overflow-x: hidden;
-        }
-
-        /* --- DASHBOARD UI --- */
-        .dashboard-card {
-            background: var(--bg-paper);
-            padding: 25px 35px;
-            border-radius: 16px;
-            margin-bottom: 25px;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
-            text-align: center;
-            width: 210mm;
-            max-width: 100%;
-            border: 1px solid #e2e8f0;
-        }
-
-        #admin-panel, #client-panel, #custom-tool-panel { display: none; }
-
-        h2.panel-title { margin-top: 0; color: var(--primary); font-weight: 800; font-size: 24px; letter-spacing: -0.5px; }
-
-        .btn {
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            margin: 6px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
-        }
-        .btn:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
-        .btn-danger { background-color: var(--danger); box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2); }
-        .btn-success { background-color: var(--success); box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2); }
-        .btn-secondary { background-color: #64748b; box-shadow: none; }
-
-        select.expiry-select {
-            padding: 8px 12px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            outline: none;
-            background: white;
-            cursor: pointer;
-        }
-
-        /* --- DOCUMENT PDF (A4 STRICT & SYMETRIQUE) --- */
-        #pdf-wrapper { display: none; flex-direction: column; align-items: center; width: 210mm; }
-
-        .a4-page {
-            width: 210mm;
-            height: 297mm; 
-            background: var(--bg-paper);
-            padding: 12mm 15mm; 
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-            margin-bottom: 25px;
-            position: relative;
-            border-radius: 8px;
-            overflow: hidden; 
-        }
-
-        .pdf-mode { padding: 0; margin: 0; background: white; }
-        .pdf-mode .a4-page { box-shadow: none; margin-bottom: 0; border-radius: 0; }
-
-        /* HEADER CONTRAT */
-        .doc-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-bottom: 15px; }
-        .doc-logo { font-size: 28px; font-weight: 800; font-style: italic; color: var(--primary); margin: 0; letter-spacing: -1px; }
-        .doc-contact { text-align: right; font-size: 11px; font-weight: 600; color: var(--text-muted); line-height: 1.4; }
-
-        .doc-title-bar { text-align: center; margin-bottom: 20px; }
-        .doc-title-bar span { font-size: 16px; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
-        .doc-title-bar input { font-size: 16px; font-weight: 800; color: var(--danger); border: none; border-bottom: 2px solid var(--danger); width: 100px; text-align: center; outline: none; background: transparent; margin-left: 10px; }
-
-        /* DESIGN TABULAIRE */
-        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
-        .col-box { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-        
-        .section-heading { background-color: #f1f5f9; color: var(--primary); font-weight: 800; font-size: 11px; text-transform: uppercase; padding: 8px 12px; border-bottom: 1px solid var(--border); letter-spacing: 0.5px; }
-
-        .form-row { display: flex; border-bottom: 1px solid #f1f5f9; }
-        .form-row:last-child { border-bottom: none; }
-        
-        .row-label { width: 120px; padding: 6px 10px; font-size: 10px; font-weight: 700; color: var(--text-muted); background: #f8fafc; border-right: 1px solid #f1f5f9; display: flex; align-items: center; text-transform: uppercase; }
-        .row-input-wrapper { flex: 1; padding: 4px 8px; display: flex; align-items: center; }
-        
-        .row-input-wrapper input:not([type="radio"]), .row-input-wrapper textarea { width: 100%; border: none; background: transparent; font-size: 12px; font-weight: 600; color: var(--text-dark); outline: none; font-family: 'Inter', sans-serif; }
-        .row-input-wrapper textarea { resize: none; height: 32px; line-height: 16px; overflow: hidden; }
-
-        /* Sections spéciales */
-        .fuel-radios { display: flex; gap: 15px; font-size: 11px; font-weight: 600; align-items: center; }
-        .fuel-radios label { display: flex; align-items: center; gap: 5px; cursor: pointer; margin: 0; }
-        .fuel-radios input[type="radio"] { width: auto; margin: 0; cursor: pointer; }
-
-        .split-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #f1f5f9; }
-        .split-row > div { display: flex; }
-        .split-row > div:first-child { border-right: 1px solid #f1f5f9; }
-
-        /* SIGNATURES */
-        .signature-area { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; }
-        .sig-block { border: 1px solid var(--border); border-radius: 6px; height: 100px; padding: 10px; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #f8fafc; }
-        .sig-title { position: absolute; top: 8px; left: 0; width: 100%; text-align: center; font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
-        
-        #client-signature-btn { background: var(--danger); color: white; border: none; padding: 6px 12px; border-radius: 15px; font-size: 10px; font-weight: bold; cursor: pointer; display: none; z-index: 2; margin-top: 15px; }
-        .client-mode #client-signature-btn { display: block; }
-        #final-signature-img { max-width: 90%; max-height: 60px; margin-top: 15px; display: none; z-index: 1; }
-        
-        .pdf-mode #client-signature-btn { display: none !important; }
-
-        .doc-footer { text-align: center; font-size: 9px; font-weight: 600; color: var(--text-muted); margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border); line-height: 1.4; }
-
-        /* CACHET ET DEPLACEMENT MOBILE */
-        .draggable-stamp { 
-            position: absolute; 
-            border: 2px dashed rgba(37,99,235,0.4); 
-            padding: 10px; 
-            cursor: move; 
-            color: var(--primary); 
-            font-weight: 800; 
-            font-family: 'Courier New', monospace; 
-            text-align: center; 
-            font-size: 14px; 
-            transform: rotate(-5deg); 
-            z-index: 50; 
-            background: rgba(255,255,255,0.6); 
-            border-radius: 8px; 
-            display: none; 
-            touch-action: none;
-        }
-        .client-mode .draggable-stamp { border: none; background: transparent; pointer-events: none; }
-        .pdf-mode .draggable-stamp { border: none; background: transparent; }
-
-        /* --- STYLES PAGE 2 --- */
-        .conditions-text { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 15px; }
-        .conditions-col p { font-size: 9px; text-align: justify; line-height: 1.3; color: #334155; margin: 0 0 6px 0; }
-        .conditions-col h3 { font-size: 9.5px; font-weight: 800; color: var(--primary); margin: 10px 0 4px 0; text-transform: uppercase; }
-
-        /* --- MODE CLIENT --- */
-        .client-mode input, .client-mode textarea { pointer-events: none; }
-        .client-mode .row-input-wrapper { background: transparent; }
-
-        /* --- MODAL SIGNATURE --- */
-        .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.85); z-index:9999; justify-content:center; align-items:center; backdrop-filter: blur(4px); }
-        .modal-box { background:white; padding:25px; border-radius:16px; width:90%; max-width:450px; text-align:center; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
-        #modal-signature-pad { border: 2px dashed var(--border); border-radius: 8px; width:100%; height:200px; touch-action:none; background:#f8fafc; cursor: crosshair; margin: 15px 0; }
-
-        /* --- TOOL CUSTOM --- */
-        #custom-doc-container { position: relative; width: 100%; border: 2px dashed var(--border); min-height: 200px; display: flex; justify-content: center; align-items: center; background: #f8fafc; border-radius: 8px; overflow: hidden; margin-top: 15px; }
-        #custom-doc-img { max-width: 100%; height: auto; display: none; pointer-events: none; }
-        #link-result-container { display: none; margin-top: 15px; background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid #bbf7d0; word-break: break-all;}
-
-body.pdf-mode #pdf-wrapper{zoom:1!important}
-body{background:#121315}#desk{width:min(100%,1000px);color:#eee;margin:28px auto}
-#desk h1{font:46px Georgia;margin:18px 0}
-#desk small,#desk a{color:#e7c586;letter-spacing:2px;text-decoration:none}
-#desk button,#desk input{background:#26272a;border:1px solid #484848;border-radius:9px;padding:12px;color:white;margin:4px;cursor:pointer}
-#desk .gold{background:#e7c586;color:#131313;font-weight:bold}
-#desk article{display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #363636;padding:16px 0}
-#desk article span{margin-right:auto;line-height:1.6}
-#desk nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#rows{margin-top:20px}
-</style>
-</head><body>
-<div id="desk"><a href="./">← Accueil</a> · <small>BLACK IRIS &nbsp; / &nbsp; CARS</small><h1>Contrats de location</h1>
-<p id="notice" role="status">Connexion…</p>
-<button hidden id="login" class="gold">Connexion Google</button>
-<div hidden id="dashboard"><nav><button class="gold" id="create">+ Nouveau contrat</button>
-<a href="./stamp.html">Tampon externe</a><button id="logout">Déconnexion</button></nav>
-<h2 id="stats"></h2><input id="search" type="search" placeholder="Nom ou n° de contrat"><div id="rows"></div></div></div>
-<script type="module" src="./app.js"></script>
-    <div id="signature-modal" class="modal-overlay">
-        <div class="modal-box">
-            <h2 style="margin:0; color:var(--primary); font-weight:800;">Votre Signature</h2>
-            <p style="font-size:12px; color:var(--text-muted);">Dessinez votre signature avec votre doigt ci-dessous.</p>
-            <canvas id="modal-signature-pad"></canvas>
-            <div style="display:flex; justify-content:space-between; gap:10px;">
-                <button class="btn btn-danger" style="flex:1;" onclick="clearSignature()">Effacer</button>
-                <button class="btn btn-secondary" style="flex:1;" onclick="closeSignatureModal()">Annuler</button>
-                <button class="btn btn-success" style="flex:1;" onclick="saveSignature()">Valider</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="admin-panel" class="dashboard-card">
-        <h2 class="panel-title">Espace Administrateur</h2>
-        
-        <div style="background: #f8fafc; padding: 10px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 15px; border: 1px solid var(--border);">
-            <span style="font-size: 13px; font-weight: 700; color: var(--text-dark);">Taille Cachet :</span>
-            <button class="btn btn-secondary" style="padding: 4px 12px; margin:0;" onclick="resizeStamp(-0.1)">-</button>
-            <button class="btn btn-secondary" style="padding: 4px 12px; margin:0;" onclick="resizeStamp(0.1)">+</button>
-        </div>
-        
-        <div style="background: #f8fafc; padding: 10px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 15px; border: 1px solid var(--border);">
-            <span style="font-size: 13px; font-weight: 700; color: var(--text-dark);">Validité du Lien :</span>
-
-<input id="deadline" type="datetime-local" aria-label="Expiration précise">
-            <select id="link-expiry-select" class="expiry-select">
-                <option value="5">5 Minutes</option>
-                <option value="15">15 Minutes</option>
-                <option value="60">1 Heure</option>
-                <option value="1440">1 Jour</option>
-                <option value="10080">1 Semaine</option>
-            </select>
-        </div><br>
-
-        <button class="btn" onclick="addStamp()">1. Placer le Cachet</button>
-        <button class="btn btn-success" id="issue">2. Créer Lien Client</button>
-        
-        <p id="link-status" style="color: #ea580c; font-weight: bold; display: none; font-size: 13px; margin-top:15px;">Génération et raccourcissement du lien en cours...</p>
-        
-        <div id="link-result-container">
-            <span style="font-size: 13px; font-weight: 700; color: #166534; display:block; margin-bottom:8px;">✅ Lien court sécurisé généré :</span>
-            <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
-                <textarea id="short-link-result" readonly style="width: 100%; height: 45px; padding: 8px 12px; border: 1px solid #bbf7d0; border-radius: 6px; font-family: monospace; outline: none; background: white; resize: none; text-align: center; font-weight: bold; color: var(--accent);"></textarea>
-                <button class="btn" style="background:#0f172a; width: 100%; margin:0;" onclick="copyShortLink()">Copier le Lien</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="client-panel" class="dashboard-card">
-        <h2 class="panel-title">Signature de Contrat</h2>
-        <div style="background: #f0fdfa; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 20px;">
-            <p style="margin:0 0 10px 0; font-size:14px; font-weight:700; color:#166534;">Étapes à suivre :</p>
-            <ol style="margin:0; padding-left:20px; font-size:13px; color:#166534; line-height:1.6;">
-<li>Vérifiez les deux pages et signez en bas de la première.</li>
-
-<li>Validez votre signature pour la transmettre automatiquement à l’agence.</li></ol></div>
-<button hidden id="download" class="btn" onclick="downloadPDF()">Télécharger ma copie</button></div>
-    <div id="pdf-wrapper">
-        
-        <div class="a4-page" id="page-1">
-            
-            <div class="doc-header">
-                <h1 class="doc-logo">BLACK IRIS CARS</h1>
-                <div class="doc-contact">
-                    Location de voitures / Rent Car<br>
-                    10, Rue Ouarzazat Hassan - Rabat<br>
-                    Tél. : 06 61 90 91 11<br>
-                    06 05 31 32 12 / 06 02 02 04 02
-                </div>
-            </div>
-
-            <div class="doc-title-bar">
-                <span>CONTRAT DE LOCATION N°</span>
-                <input type="text" id="num_contrat" value="" class="data-input">
-            </div>
-
-            <div class="grid-container">
-                <div class="col-box">
-                    <div class="section-heading">Le Locataire</div>
-                    <div class="form-row"><div class="row-label">Nom</div><div class="row-input-wrapper"><input type="text" id="nom" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Prénom</div><div class="row-input-wrapper"><input type="text" id="prenom" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Né(e) le</div><div class="row-input-wrapper"><input type="text" id="date_naiss" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Téléphone</div><div class="row-input-wrapper"><input type="text" id="tel" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Adresse</div><div class="row-input-wrapper"><textarea id="adresse" class="data-input"></textarea></div></div>
-                    <div class="form-row"><div class="row-label">CIN/Pass N°</div><div class="row-input-wrapper"><input type="text" id="cin" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Délivré le</div><div class="row-input-wrapper"><input type="text" id="cin_date" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Permis N°</div><div class="row-input-wrapper"><input type="text" id="permis" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Délivré le</div><div class="row-input-wrapper"><input type="text" id="permis_date" class="data-input"></div></div>
-
-                    <div class="section-heading" style="border-top: 1px solid var(--border);">Le 2ème Conducteur déclaré</div>
-                    <div class="form-row"><div class="row-label">Nom - Prénom</div><div class="row-input-wrapper"><input type="text" id="nom_2" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Permis N°</div><div class="row-input-wrapper"><input type="text" id="permis_2" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Délivré le</div><div class="row-input-wrapper"><input type="text" id="permis_date_2" class="data-input"></div></div>
-
-                    <div class="section-heading" style="border-top: 1px solid var(--border); background:white;"></div>
-                    <div class="form-row"><div class="row-label">Date Départ</div><div class="row-input-wrapper"><input type="text" id="date_dep" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Date Retour</div><div class="row-input-wrapper"><input type="text" id="date_ret" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Prolongement</div><div class="row-input-wrapper"><input type="text" id="date_prol" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Véhicule Rendu</div><div class="row-input-wrapper"><input type="text" id="veh_rendu" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Heure</div><div class="row-input-wrapper"><input type="text" id="heure_rendu" class="data-input"></div></div>
-                </div>
-
-                <div class="col-box">
-                    <div class="section-heading">Le Véhicule en Location</div>
-                    <div class="form-row"><div class="row-label">Marque / Modèle</div><div class="row-input-wrapper"><input type="text" id="marque" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Immatriculation</div><div class="row-input-wrapper"><input type="text" id="immatriculation" class="data-input"></div></div>
-                    <div class="form-row">
-                        <div class="row-label">Carburant</div>
-                        <div class="row-input-wrapper fuel-radios">
-                            <label><input type="radio" name="carb" id="carb_sp" class="data-input"> Sans plomb</label>
-                            <label><input type="radio" name="carb" id="carb_gas" class="data-input"> Gasoil</label>
-                        </div>
-                    </div>
-
-                    <div class="section-heading" style="border-top: 1px solid var(--border); background: #e0f2fe;">État à la Livraison</div>
-                    <div class="split-row">
-                        <div><div class="row-label" style="width:80px; background:#f0f9ff;">Km Dép.</div><div class="row-input-wrapper"><input type="text" id="km_dep" class="data-input"></div></div>
-                        <div><div class="row-label" style="width:80px; background:#f0f9ff;">Km Ret.</div><div class="row-input-wrapper"><input type="text" id="km_ret" class="data-input"></div></div>
-                    </div>
-                    <div class="form-row"><div class="row-label" style="background:#f0f9ff;">Obs. Départ</div><div class="row-input-wrapper"><textarea id="obs_dep" class="data-input"></textarea></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#f0f9ff;">Obs. Retour</div><div class="row-input-wrapper"><textarea id="obs_ret" class="data-input"></textarea></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#f0f9ff;">Franchise Ass.</div><div class="row-input-wrapper"><input type="text" id="franchise" class="data-input"></div></div>
-
-                    <div class="section-heading" style="border-top: 1px solid var(--border);">Facturation</div>
-                    <div class="form-row"><div class="row-label">Jours</div><div class="row-input-wrapper"><input type="text" id="j_qte" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Semaines</div><div class="row-input-wrapper"><input type="text" id="s_qte" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Mois</div><div class="row-input-wrapper"><input type="text" id="m_qte" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label">Forfait</div><div class="row-input-wrapper"><input type="text" id="f_qte" class="data-input"></div></div>
-                    
-                    <div class="form-row" style="border-top: 2px solid #e2e8f0;"><div class="row-label" style="background:#f1f5f9;">Total</div><div class="row-input-wrapper"><input type="text" id="total" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#f1f5f9;">Acompte</div><div class="row-input-wrapper"><input type="text" id="acompte" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#fee2e2; color:var(--danger);">Reste à payer</div><div class="row-input-wrapper"><input type="text" id="reste" class="data-input" style="font-weight:bold;"></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#f1f5f9;">Prolongation (+)</div><div class="row-input-wrapper"><input type="text" id="prolong" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#f1f5f9;">Autres (+)</div><div class="row-input-wrapper"><input type="text" id="autres" class="data-input"></div></div>
-                    <div class="form-row"><div class="row-label" style="background:#f1f5f9;">Mode Paiement</div><div class="row-input-wrapper"><input type="text" id="mode_paiement" class="data-input"></div></div>
-                </div>
-            </div>
-
-            <div style="text-align: right; margin-top: 15px; font-size: 12px; font-weight: 700; color: var(--text-dark);">
-                Fait à Rabat, le : <input type="text" id="rabat_le" class="data-input" style="border:none; border-bottom:1px dotted #000; outline:none; font-family:inherit; font-weight:600; width:150px; background:transparent;">
-            </div>
-
-            <div class="signature-area">
-                <div class="sig-block">
-                    <span class="sig-title">Signature du Client (Lu et approuvé)</span>
-                    <button id="client-signature-btn" onclick="openSignatureModal()">✍️ Appuyez ici pour signer</button>
-                    <img id="final-signature-img" src="" alt="">
-                </div>
-                <div class="sig-block" id="agency-sign-box">
-                    <span class="sig-title">Signature et Cachet de l'Agence</span>
-                    <div id="agency-stamp" class="draggable-stamp">
-                        * BLACK IRIS CARS *<br>RENT CARS<br>10,Rue Ouarzazat, Hassan - Rabat<br>GSM:06 61 909 111 / 06 05 313 212<br>06 02 02 04 02
-                    </div>
-                </div>
-            </div>
-
-            <div class="doc-footer">
-                Attention : Conserver ce document qui doit être présenté à tout contrôle de police.<br>
-                Patente : 25114974 - RC : 191883/Rabat - IF : 68728591 - ICE : 003819851000049
-            </div>
-        </div>
-
-
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Contrats • Black Iris Cars</title><link rel="stylesheet" href="./design.css">
+<body><header><a href="./"><b>BI</b> Black Iris Cars</a><span>Gestion locative</span></header>
+<main><div id="desk"><section id="welcome"><small>ESPACE AGENCE</small><h1>Contrats de location</h1><p id="notice" role="status">Connexion…</p><button hidden id="login" class="gold">Connexion Google</button></section>
+<div hidden id="dashboard"><nav><button class="gold" id="create">＋ Nouveau contrat</button><a href="./stamp.html">Tampon externe ↗</a><button id="logout">Déconnexion</button></nav><div id="stats"></div><section><input id="search" type="search" placeholder="Rechercher un nom ou un n° de contrat"><div id="rows"></div></section></div></div>
+<section id="admin-panel"><nav id="actions"><button id="import1">↥ Locataire</button><button id="import2">↥ 2ᵉ conducteur</button><button id="stamp">Cachet agence</button><button onclick="downloadPDF()">PDF</button></nav>
+<p id="progress" role="status">Importez une photo ou un PDF par conducteur, puis vérifiez les champs.</p>
+<nav><label>Validité <select id="link-expiry-select"><option value="15">15 min</option><option value="60">1 h</option><option value="1440" selected>24 h</option><option value="10080">7 jours</option></select></label><label>ou jusqu’au <input id="deadline" type="datetime-local"></label><button id="issue" class="gold">Créer le lien</button></nav>
+<div id="link-result-container"><p>Lien créé · Partagez-le uniquement avec le signataire.</p><input id="short-link-result" readonly><button id="copy">Copier</button><a href="./">Mes contrats</a></div></section>
+<section id="client-panel"><div>Vérifiez les deux pages du contrat avant de signer.</div><button hidden id="download" class="gold" onclick="downloadPDF()">Télécharger ma copie</button></section>
+<dialog id="review"><h2></h2><p>Vérifiez les données. Un champ vide conserve la valeur actuelle.</p><form method="dialog"><div id="extracted"></div><details><summary>Texte reconnu</summary><pre></pre></details><nav><button value="cancel">Annuler</button><button value="apply" class="gold">Remplir le contrat</button></nav></form></dialog>
+<div id="signature-modal"><section><h2>Votre signature</h2><canvas id="modal-signature-pad"></canvas><nav><button onclick="closeSignatureModal()">Annuler</button><button onclick="clearSignature()">Effacer</button><button class="gold" onclick="saveSignature()">Valider</button></nav></section></div>
+<div id="pdf-wrapper"><div class="a4-page" id="page-1">
+<div class="brand"><div><svg width="235" height="38" viewBox="0 0 235 38"><path fill="#203d62" d="M3 34Q4 17 78 15Q137 -9 202 10L232 15 209 26 161 28Q219 13 162 7Q125 3 84 17L99 20Q21 19 3 34Z"/></svg><br>BLACK IRIS CAR</div><div>BLACK IRIS CAR<strong>Location de voitures　 كراء السيارات</strong><strong>Rent Car</strong><span>10, Rue Ouarzazat Hassan – Rabat<br>Tél. 06 61 90 91 11 · 06 05 31 32 12<br>06 02 02 04 02</span></div></div>
+<div class="number">CONTRAT DE LOCATION　<em>Nº <input class="data-input" aria-label="Numéro du contrat" id="num_contrat" maxlength="10"></em></div>
+<div class="grid"><div><h3>LE LOCATAIRE</h3><div data-fields="nom:NOM|prenom:PRÉNOM|date_naiss:DATE DE NAISSANCE|tel:TÉLÉPHONE|adresse:ADRESSE AU MAROC|cin:PASSEPORT / C.I.N. Nº|cin_date:DÉLIVRÉ LE|permis:PERMIS DE CONDUIRE Nº|permis_date:DÉLIVRÉ LE"></div></div>
+<div><h3>LE VÉHICULE EN LOCATION</h3><div data-fields="marque:MARQUE / MODÈLE|immatriculation:IMMATRICULATION"></div>
+<div class="fuel">CARBURANT　<label>Sans plomb<input type="radio" name="fuel" class="data-input" id="carb_sp"></label>　<label>Gasoil<input type="radio" name="fuel" class="data-input" id="carb_gas"></label></div>
+<h3 class="inset">ÉTAT DU VÉHICULE À LA LIVRAISON</h3><div class="three" data-fields="niveau:Carburant|radio_auto:Auto cassette|roue:Roue de secours"></div>
+<div class="vehicle"><div data-fields="km_dep:Km départ"></div><svg viewBox="0 0 174 102" width="164" height="100"><g stroke="#28496a" stroke-width="1.3" fill="none"><rect x="8" y="29" width="158" height="45" rx="15"/><path d="M18 32V71M53 30L64 39H118L132 30V73L118 64H64L53 73ZM64 39V64M118 39V64M46 32Q36 50 46 71M139 32Q149 51 139 71M92 30V39M92 64V73"/><g id="side"><path d="M10 25L14 17 45 13 65 3H115L137 14 160 17 164 25H143M122 25H51M30 25H10M56 14L69 6H89V14ZM94 6H113L128 14H94Z"/><circle cx="40" cy="21" r="8"/><circle cx="132" cy="21" r="8"/></g><use href="#side" transform="translate(0 102) scale(1 -1)"/></g></svg><div data-fields="km_ret:Km retour"></div></div></div>
+<div><h4>Le 2ᵉ conducteur déclaré</h4><div data-fields="nom_2:NOM – PRÉNOM|permis_2:PERMIS DE CONDUIRE|permis_date_2:DÉLIVRÉ LE"></div></div>
+<div class="notes" data-fields="obs_dep:Observation avant départ|obs_ret:Déclaration au retour|franchise:Franchise assurance"></div>
+<div data-fields="date_dep:Date et heure de départ|date_ret:Date et heure de retour|date_prol:Date de prolongement|veh_rendu:Véhicule rendu le|heure_rendu:Heure"></div>
+<div class="bill"><h3>FACTURATION</h3><div data-fields="j_qte:Jours ×|s_qte:Semaines ×|m_qte:Mois ×|f_qte:Forfait ×|total:Total|acompte:Acompte|reste:Reste à payer|prolong:Prolongation|autres:Autres|mode_paiement:Mode de paiement"></div></div>
+<div class="sign">SIGNATURE DU CLIENT LU ET APPROUVÉ<br><button id="client-signature-btn" onclick="openSignatureModal()">Signer ici</button><img id="final-signature-img" alt=""></div>
+<div class="sign">SIGNATURE ET CACHET DE L’AGENCE<div id="agency-stamp">BLACK IRIS CARS • RENT CARS<br>10, Rue Ouarzazat, Hassan – Rabat<br>06 61 90 91 11 · 06 05 31 32 12</div><div data-fields="rabat_le:Rabat le"></div></div><div></div></div>
+<footer>Attention · Conserver ce document qui doit être présenté à tout contrôle de police<br>Patente 25114974 · RC 191883/Rabat · IF 68728591 · ICE 003819851000049</footer></div>
         <div class="a4-page" id="page-2">
             <h2 style="text-align: center; color: var(--primary); margin-top: 0; font-size: 15px; font-weight:800;">CONDITIONS GENERALES DE LOCATION</h2>
             
@@ -424,82 +80,61 @@ body{background:#121315}#desk{width:min(100%,1000px);color:#eee;margin:28px auto
             </div>
         </div>
     </div>
-
-    <script>
-        // --- GESTION DU CACHET TACTILE ---
-        let currentStampScale = 1;
-        function resizeStamp(dir) {
-            currentStampScale = Math.max(0.6, Math.min(2, currentStampScale + dir));
-            document.querySelectorAll('.draggable-stamp').forEach(stamp => {
-                stamp.style.fontSize = (14 * currentStampScale) + 'px';
-                stamp.style.padding = (10 * currentStampScale) + 'px';
-            });
-        }
-
-        function addStamp() { document.getElementById('agency-stamp').style.display = 'block'; }
-
-        function dragElement(elmnt) {
-            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-            elmnt.onmousedown = dragMouseDown;
-            elmnt.ontouchstart = dragTouchStart;
-
-            function dragMouseDown(e) {
-                if (document.body.classList.contains('client-mode')) return;
-                e = e || window.event; e.preventDefault();
-                pos3 = e.clientX; pos4 = e.clientY;
-                document.onmouseup = closeDragElement; document.onmousemove = elementDrag;
-            }
-
-            function dragTouchStart(e) {
-                if (document.body.classList.contains('client-mode')) return;
-                pos3 = e.touches[0].clientX; pos4 = e.touches[0].clientY;
-                document.ontouchend = closeDragElement; document.onmousemove = null;
-                document.ontouchmove = elementTouchDrag;
-            }
-
-            function elementDrag(e) {
-                e = e || window.event; e.preventDefault();
-                pos1 = pos3 - e.clientX; pos2 = pos4 - e.clientY; pos3 = e.clientX; pos4 = e.clientY;
-                elmnt.style.top = (elmnt.offsetTop - pos2) + "px"; elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
-            }
-
-            function elementTouchDrag(e) {
-                e.preventDefault(); 
-                pos1 = pos3 - e.touches[0].clientX; pos2 = pos4 - e.touches[0].clientY; pos3 = e.touches[0].clientX; pos4 = e.touches[0].clientY;
-                elmnt.style.top = (elmnt.offsetTop - pos2) + "px"; elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
-            }
-
-            function closeDragElement() {
-                document.onmouseup = null; document.onmousemove = null;
-                document.ontouchend = null; document.ontouchmove = null;
-            }
-        }
-        dragElement(document.getElementById("agency-stamp"));
-
-        function copyShortLink() {
-            const input = document.getElementById('short-link-result');
-            input.select(); input.setSelectionRange(0, 99999);
-            document.execCommand("copy");
-            alert("Lien copié ! Prêt à être envoyé.");
-        }
-
-        // --- PDF GENERATION ---
-        async function downloadPDF() {
-            document.body.classList.add('pdf-mode');
-            try {
-                await window.exportPages();
-            } catch {
-                alert("Impossible de créer le PDF. Veuillez réessayer.");
-            } finally {
-                document.body.classList.remove('pdf-mode');
-            }
-        }
-
-        // --- SIGNATURE MODAL ---
+</main><script>
+let currentStampScale=1
+for(const group of document.querySelectorAll('[data-fields]')){
+ for(const pair of group.dataset.fields.split('|')){
+ const [id,title]=pair.split(':')
+ group.insertAdjacentHTML('beforeend','<label>'+title+'<textarea rows="1" class="data-input" id="'+id+'"></textarea><span class="print"></span></label>')
+ }
+}
+for(const id of ['j','s','m','f']){
+ const q=document.getElementById(id+'_qte')
+ const row=q.parentElement
+ row.className='rate'
+ q.classList.add('qty')
+ q.nextElementSibling.classList.add('qty')
+ const title=row.firstChild.textContent
+ q.setAttribute('aria-label',title+' quantité')
+ q.placeholder='Qté'
+ row.insertAdjacentHTML('beforeend','<textarea rows="1" placeholder="Prix" aria-label="'+title+' prix" class="data-input price" id="'+id+'_prix"></textarea><span class="print price"></span>')
+}
+function syncFields(){
+ for(const field of document.querySelectorAll('textarea.data-input')){
+ field.nextElementSibling.textContent=field.value
+ field.style.height='auto'
+ field.style.height=(field.scrollHeight+2)+'px'
+ }
+}
+window.addEventListener('resize',syncFields)
+document.addEventListener('input',e=>{
+ const num=id=>Number(document.getElementById(id).value.trim().replace(/\s/g,'').replace(',','.'))
+ const set=(id,v)=>{document.getElementById(id).value=Number.isFinite(v)?v.toFixed(2):''}
+ const rate=e.target.closest('.rate')
+ if(rate)set('total',['j','s','m','f'].reduce((sum,k)=>sum+num(k+'_qte')*num(k+'_prix'),0))
+ if(rate||['total','acompte','prolong','autres'].includes(e.target.id))set('reste',num('total')+num('prolong')+num('autres')-num('acompte'))
+ syncFields()
+})
+function renderContract(payload){
+ document.getElementById('pdf-wrapper').style.display='flex'
+ for(const field of document.querySelectorAll('.data-input')){
+ let v=payload.d[field.id]
+ if(field.type==='radio')field.checked=!!v
+ else field.value=v||''
+ }
+ document.getElementById('agency-stamp').style.display=payload.s?'block':'none'
+ syncFields()
+}
+async function downloadPDF(){
+ syncFields()
+ document.body.classList.add('pdf-mode')
+ try{await window.exportPages()}catch(e){console.error(e);alert('Impossible de créer le PDF. Veuillez réessayer.')}
+ finally{document.body.classList.remove('pdf-mode');syncFields()}
+}
         const mCanvas = document.getElementById('modal-signature-pad'); const mCtx = mCanvas.getContext('2d'); let isDrawing = false;
 
         function initSignatureModal() {
-            mCanvas.width = mCanvas.parentElement.clientWidth - 40; mCanvas.height = 200; 
+            mCanvas.width = mCanvas.clientWidth; mCanvas.height = 200; 
             mCtx.strokeStyle = '#0f172a'; mCtx.lineWidth = 3; mCtx.lineCap = 'round';
             mCanvas.onmousedown = (e) => { isDrawing = true; mCtx.beginPath(); mCtx.moveTo(...getCoords(e)); };
             mCanvas.onmousemove = (e) => { if(isDrawing){ mCtx.lineTo(...getCoords(e)); mCtx.stroke(); }};
@@ -524,19 +159,4 @@ async function saveSignature(){
  if(!confirm("J’accepte le contrat et je confirme ma signature."))return
  await window.submitInk(mCanvas.toDataURL())
 }
-function renderContract(payload){
-                    document.getElementById('pdf-wrapper').style.display = 'flex';
-
-                    // Restauration des données compressées
-                    for (const [id, value] of Object.entries(payload.d)) { 
-                        const el = document.getElementById(id); 
-                        if (el) el.type === 'radio' ? el.checked = value : el.value = value; 
-                    }
-                    if (payload.s) { 
-                        const s = document.getElementById('agency-stamp');
-                        s.style.display = 'block'; s.style.top = payload.t; s.style.left = payload.l;
-                        if(payload.sc) { currentStampScale = payload.sc; resizeStamp(0); }
-                    }
-
-}
-</script></body></html>
+</script><script type="module" src="./app.js"></script></body></html>
