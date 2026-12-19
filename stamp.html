@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Cachet • Black Iris Cars</title>
+  <link rel="stylesheet" href="studio.css" />
+  <header>
+    <a href="./">BLACK IRIS &nbsp; / &nbsp; CARS</a><a href="./">← Contrats</a>
+  </header>
+  <main>
+    <small>ATELIER PDF</small>
+    <h1>Tampon externe</h1>
+    <p>
+      Votre document reste sur cet appareil. Déplacez le cachet au doigt ou à la
+      souris.
+    </p>
+    <label
+      >Document PDF, JPG ou PNG
+      <input
+        type="file"
+        accept="application/pdf,image/jpeg,image/png"
+        id="file"
+    /></label>
+    <p role="status" id="message"></p>
+    <section hidden id="editor">
+      <nav>
+        <button id="prev">←</button><strong id="count"></strong
+        ><button id="next">→</button>
+        <button id="place">Placer le cachet</button
+        ><button id="remove">Retirer</button>
+        <label
+          >Taille <input type="range" min="10" max="65" value="30" id="size"
+        /></label>
+        <button class="gold" id="save">Télécharger le PDF</button>
+      </nav>
+      <div id="paper">
+        <canvas id="page"></canvas
+        ><canvas id="seal" width="840" height="300" hidden></canvas>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./stamp.js"></script>
+</html>

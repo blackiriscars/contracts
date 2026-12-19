@@ -2,14 +2,12 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=840, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Portail - Black Iris Cars</title>
     
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+body.pdf-mode #pdf-wrapper{zoom:1!important}
 
         :root {
             --primary: #0f172a; 
@@ -186,10 +184,26 @@
         #custom-doc-container { position: relative; width: 100%; border: 2px dashed var(--border); min-height: 200px; display: flex; justify-content: center; align-items: center; background: #f8fafc; border-radius: 8px; overflow: hidden; margin-top: 15px; }
         #custom-doc-img { max-width: 100%; height: auto; display: none; pointer-events: none; }
         #link-result-container { display: none; margin-top: 15px; background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid #bbf7d0; word-break: break-all;}
-    </style>
-</head>
-<body>
 
+body.pdf-mode #pdf-wrapper{zoom:1!important}
+body{background:#121315}#desk{width:min(100%,1000px);color:#eee;margin:28px auto}
+#desk h1{font:46px Georgia;margin:18px 0}
+#desk small,#desk a{color:#e7c586;letter-spacing:2px;text-decoration:none}
+#desk button,#desk input{background:#26272a;border:1px solid #484848;border-radius:9px;padding:12px;color:white;margin:4px;cursor:pointer}
+#desk .gold{background:#e7c586;color:#131313;font-weight:bold}
+#desk article{display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #363636;padding:16px 0}
+#desk article span{margin-right:auto;line-height:1.6}
+#desk nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#rows{margin-top:20px}
+</style>
+</head><body>
+<div id="desk"><a href="./">← Accueil</a> · <small>BLACK IRIS &nbsp; / &nbsp; CARS</small><h1>Contrats de location</h1>
+<p id="notice" role="status">Connexion…</p>
+<button hidden id="login" class="gold">Connexion Google</button>
+<div hidden id="dashboard"><nav><button class="gold" id="create">+ Nouveau contrat</button>
+<a href="./stamp.html">Tampon externe</a><button id="logout">Déconnexion</button></nav>
+<h2 id="stats"></h2><input id="search" type="search" placeholder="Nom ou n° de contrat"><div id="rows"></div></div></div>
+<script type="module" src="./app.js"></script>
     <div id="signature-modal" class="modal-overlay">
         <div class="modal-box">
             <h2 style="margin:0; color:var(--primary); font-weight:800;">Votre Signature</h2>
@@ -214,19 +228,19 @@
         
         <div style="background: #f8fafc; padding: 10px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 15px; border: 1px solid var(--border);">
             <span style="font-size: 13px; font-weight: 700; color: var(--text-dark);">Validité du Lien :</span>
+
+<input id="deadline" type="datetime-local" aria-label="Expiration précise">
             <select id="link-expiry-select" class="expiry-select">
                 <option value="5">5 Minutes</option>
                 <option value="15">15 Minutes</option>
                 <option value="60">1 Heure</option>
                 <option value="1440">1 Jour</option>
                 <option value="10080">1 Semaine</option>
-                <option value="never">Jamais (Permanent)</option>
             </select>
         </div><br>
 
         <button class="btn" onclick="addStamp()">1. Placer le Cachet</button>
-        <button class="btn btn-success" onclick="generateClientLink()">2. Créer Lien Client</button>
-        <button class="btn btn-secondary" onclick="toggleCustomTool()">Outil : Tampon Externe</button>
+        <button class="btn btn-success" id="issue">2. Créer Lien Client</button>
         
         <p id="link-status" style="color: #ea580c; font-weight: bold; display: none; font-size: 13px; margin-top:15px;">Génération et raccourcissement du lien en cours...</p>
         
@@ -244,32 +258,10 @@
         <div style="background: #f0fdfa; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 20px;">
             <p style="margin:0 0 10px 0; font-size:14px; font-weight:700; color:#166534;">Étapes à suivre :</p>
             <ol style="margin:0; padding-left:20px; font-size:13px; color:#166534; line-height:1.6;">
-                <li>Vérifiez les informations du contrat ci-dessous.</li>
-                <li>Appuyez sur la case rouge <strong>en bas de la page 1</strong> pour signer.</li>
-                <li>Cliquez sur le bouton ci-dessous pour télécharger le PDF finalisé.</li>
-                <li>Envoyez le PDF à l'agence (WhatsApp/Email).</li>
-            </ol>
-        </div>
-        <button class="btn btn-success" onclick="downloadPDF()" style="padding: 14px 24px; font-size: 15px; width: 100%;">📥 Télécharger le contrat signé</button>
-    </div>
+<li>Vérifiez les deux pages et signez en bas de la première.</li>
 
-    <div id="custom-tool-panel" class="dashboard-card">
-        <h3 style="margin-top:0; color:var(--primary); font-weight:800;">Tamponner un Document</h3>
-        <p style="font-size: 12px; color:var(--text-muted); margin-bottom: 15px;">Importez une photo ou un PDF (permis, passeport), placez le cachet, et téléchargez.</p>
-        
-        <input type="file" id="upload-doc" accept="image/*,application/pdf" onchange="loadCustomImage(event)" style="font-size:12px; margin-bottom:10px;">
-        <button class="btn btn-success" style="float:right;" onclick="downloadStampedImage()">Télécharger l'image</button>
-        <div style="clear:both;"></div>
-        
-        <div id="custom-doc-container">
-            <span id="placeholder-text" style="color: #94a3b8; font-weight:600; font-size:13px;">Aucun document sélectionné</span>
-            <img id="custom-doc-img">
-            <div id="custom-stamp" class="draggable-stamp">
-                * BLACK IRIS CARS *<br>RENT CARS<br>10,Rue Ouarzazat, Hassan - Rabat<br>GSM:06 61 909 111 / 06 05 313 212<br>06 02 02 04 02
-            </div>
-        </div>
-    </div>
-
+<li>Validez votre signature pour la transmettre automatiquement à l’agence.</li></ol></div>
+<button hidden id="download" class="btn" onclick="downloadPDF()">Télécharger ma copie</button></div>
     <div id="pdf-wrapper">
         
         <div class="a4-page" id="page-1">
@@ -286,7 +278,7 @@
 
             <div class="doc-title-bar">
                 <span>CONTRAT DE LOCATION N°</span>
-                <input type="text" id="num_contrat" value="000028" class="data-input">
+                <input type="text" id="num_contrat" value="" class="data-input">
             </div>
 
             <div class="grid-container">
@@ -484,156 +476,6 @@
             }
         }
         dragElement(document.getElementById("agency-stamp"));
-        dragElement(document.getElementById("custom-stamp"));
-
-        // --- OUTIL TAMPON IMAGE & PDF ---
-        function toggleCustomTool() {
-            const panel = document.getElementById('custom-tool-panel');
-            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
-        }
-
-        async function loadCustomImage(e) {
-            const img = document.getElementById('custom-doc-img');
-            const stamp = document.getElementById('custom-stamp');
-            const placeholder = document.getElementById('placeholder-text');
-            const file = e.target.files[0];
-            if (!file) return;
-
-            placeholder.innerText = "Chargement en cours...";
-            placeholder.style.display = 'block'; img.style.display = 'none'; stamp.style.display = 'none';
-
-            try {
-                if (file.type === "application/pdf") {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdfjsLib = window['pdfjs-dist/build/pdf'];
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-                    const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-                    const page = await pdf.getPage(1);
-                    const viewport = page.getViewport({ scale: 2.0 });
-                    const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
-                    canvas.width = viewport.width; canvas.height = viewport.height;
-                    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-                    img.src = canvas.toDataURL('image/png');
-                } else {
-                    img.src = URL.createObjectURL(file);
-                }
-                img.onload = () => { img.style.display = 'block'; stamp.style.display = 'block'; placeholder.style.display = 'none'; };
-            } catch (error) { placeholder.innerText = "Erreur lors de la lecture du fichier."; }
-        }
-
-        function downloadStampedImage() {
-            const img = document.getElementById('custom-doc-img');
-            const stamp = document.getElementById('custom-stamp');
-            if (img.style.display === 'none') return alert("Importez un document d'abord.");
-
-            const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
-            canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
-            ctx.drawImage(img, 0, 0);
-
-            const scaleX = canvas.width / img.clientWidth; const scaleY = canvas.height / img.clientHeight;
-            const stampRect = stamp.getBoundingClientRect(); const imgRect = img.getBoundingClientRect();
-            
-            ctx.save();
-            ctx.translate((stampRect.left - imgRect.left)*scaleX + (stamp.offsetWidth/2)*scaleX, (stampRect.top - imgRect.top)*scaleY + (stamp.offsetHeight/2)*scaleY);
-            ctx.rotate(-5 * Math.PI / 180);
-            ctx.font = "bold " + (14 * scaleX * currentStampScale) + "px 'Courier New'";
-            ctx.fillStyle = "rgba(30, 58, 138, 0.8)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-
-            const lines = ["* BLACK IRIS CARS *", "RENT CARS", "10,Rue Ouarzazat, Hassan - Rabat", "GSM:06 61 909 111 / 06 05 313 212", "06 02 02 04 02"];
-            lines.forEach((line, i) => ctx.fillText(line, 0, (i - 2) * (16 * scaleY * currentStampScale)));
-            ctx.restore();
-
-            const link = document.createElement('a'); link.download = 'Document_Tamponne.png'; link.href = canvas.toDataURL('image/png'); link.click();
-        }
-
-        // --- LIEN CLIENT SUR MESURE & EXCELLENT COMPRESSION ---
-        function generateClientLink() {
-            const data = {};
-            document.querySelectorAll('.data-input').forEach(i => {
-                if (i.type === 'radio') {
-                    if (i.checked) data[i.id] = true;
-                } else if (i.value.trim() !== "") {
-                    data[i.id] = i.value; // N'enregistre que les cases remplies pour économiser de la place
-                }
-            });
-            
-            const stamp = document.getElementById('agency-stamp');
-            const expiryChoice = document.getElementById('link-expiry-select').value;
-            
-            let expiryTime = 0;
-            if (expiryChoice !== "never") {
-                expiryTime = Date.now() + (parseInt(expiryChoice) * 60 * 1000);
-            }
-
-            const payload = {
-                d: data,
-                s: stamp.style.display === 'block',
-                t: stamp.style.top,
-                l: stamp.style.left,
-                sc: currentStampScale,
-                exp: expiryTime
-            };
-
-            // Encodage compressé UTF-8 complet pour éviter les bugs d'accents
-            const jsonStr = JSON.stringify(payload);
-            const encodedData = encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
-            const clientUrl = window.location.href.split('?')[0] + '?mode=client&data=' + encodedData;
-
-            document.getElementById('link-status').style.display = 'block';
-            document.getElementById('link-result-container').style.display = 'none';
-
-            // Sécurité anti-blocage TinyURL (Lien de secours immédiat en 3 secondes)
-            let isShortened = false;
-            const fallbackTimer = setTimeout(() => {
-                if (!isShortened) {
-                    document.getElementById('short-link-result').value = clientUrl; 
-                    document.getElementById('link-result-container').style.display = 'block';
-                    document.getElementById('link-status').style.display = 'none';
-                }
-            }, 3000);
-
-            // Appel API TinyURL (Haute capacité, idéal pour les gros liens de contrats)
-            const script = document.createElement('script');
-            window.tinyurlCallback = function(res) {
-                isShortened = true; clearTimeout(fallbackTimer);
-                document.getElementById('short-link-result').value = res.code ? "https://tinyurl.com/" + res.code : clientUrl; 
-                document.getElementById('link-result-container').style.display = 'block';
-                document.getElementById('link-status').style.display = 'none';
-                delete window.tinyurlCallback; document.body.removeChild(script);
-            };
-            
-            script.onerror = function() {
-                isShortened = true; clearTimeout(fallbackTimer);
-                document.getElementById('short-link-result').value = clientUrl; 
-                document.getElementById('link-result-container').style.display = 'block';
-                document.getElementById('link-status').style.display = 'none';
-            };
-
-            script.src = `https://to.ly/api.php?format=json&url=${encodeURIComponent(clientUrl)}&callback=tinyurlCallback`;
-            
-            // Si to.ly échoue, nous utilisons tinyurl en fallback direct
-            const fallbackScript = document.createElement('script');
-            window.jsonpTinyURL = function(shortUrl) {
-                isShortened = true; clearTimeout(fallbackTimer);
-                document.getElementById('short-link-result').value = shortUrl;
-                document.getElementById('link-result-container').style.display = 'block';
-                document.getElementById('link-status').style.display = 'none';
-            };
-            
-            // Test tinyurl direct via un autre service si le premier met du temps
-            fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(clientUrl)}`)
-                .then(r => r.text())
-                .then(short => {
-                    if(!isShortened) {
-                        isShortened = true; clearTimeout(fallbackTimer);
-                        document.getElementById('short-link-result').value = short;
-                        document.getElementById('link-result-container').style.display = 'block';
-                        document.getElementById('link-status').style.display = 'none';
-                    }
-                }).catch(() => {});
-
-            document.body.appendChild(script);
-        }
 
         function copyShortLink() {
             const input = document.getElementById('short-link-result');
@@ -680,28 +522,13 @@
         function openSignatureModal() { document.getElementById('signature-modal').style.display = 'flex'; initSignatureModal(); }
         function closeSignatureModal() { document.getElementById('signature-modal').style.display = 'none'; }
         
-        function saveSignature() {
-            document.getElementById('final-signature-img').src = mCanvas.toDataURL('image/png');
-            document.getElementById('final-signature-img').style.display = 'block';
-            document.getElementById('client-signature-btn').style.display = 'none';
-            closeSignatureModal();
-        }
 
-        // --- DECODAGE ET CHARGEMENT DU MODE ---
-        window.onload = function() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('mode') === 'client') {
-                try {
-                    const decodedStr = decodeURIComponent(escape(atob(decodeURIComponent(params.get('data')))));
-                    const payload = JSON.parse(decodedStr);
-
-                    // Contrôle de l'expiration du lien
-                    if (payload.exp && payload.exp !== 0 && Date.now() > payload.exp) {
-                        document.body.innerHTML = "<div style='text-align:center; padding:50px; background:white; border-radius:10px; color:red; max-width:500px; margin:50px auto; font-family:sans-serif;'><h2>🔒 Ce lien sécurisé a expiré.</h2><p>Pour des raisons de sécurité, la durée de validité définie par l'agence est dépassée. Veuillez demander un nouveau lien.</p></div>";
-                        return; 
-                    }
-                    document.body.classList.add('client-mode');
-                    document.getElementById('client-panel').style.display = 'block';
+async function saveSignature(){
+ if(!mCtx.getImageData(0,0,mCanvas.width,mCanvas.height).data.some(v=>v))return alert("Signature requise")
+ if(!confirm("J’accepte le contrat et je confirme ma signature."))return
+ await window.submitInk(mCanvas.toDataURL())
+}
+function renderContract(payload){
                     document.getElementById('pdf-wrapper').style.display = 'flex';
 
                     // Restauration des données compressées
@@ -714,16 +541,6 @@
                         s.style.display = 'block'; s.style.top = payload.t; s.style.left = payload.l;
                         if(payload.sc) { currentStampScale = payload.sc; resizeStamp(0); }
                     }
-                } catch (e) { alert("Lien corrompu ou expiré."); }
-            } else {
-                if (prompt("Mot de passe Administrateur :") === "Iris2026") {
-                    document.getElementById('admin-panel').style.display = 'block';
-                    document.getElementById('pdf-wrapper').style.display = 'flex';
-                } else {
-                    document.body.innerHTML = "<h2 style='color:white; text-align:center; margin-top:100px;'>🔒 Accès Refusé</h2>";
-                }
-            }
-        };
-    </script>
-</body>
-</html>
+
+}
+</script></body></html>
