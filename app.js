@@ -18,7 +18,23 @@ import {
   Timestamp,
 } from "firebase/firestore";
 import html2pdf from "html2pdf.js";
-window.html2pdf = html2pdf;
+window.exportPages = async () => {
+  const { PDFDocument, PageSizes } = await import("pdf-lib");
+  const pdf = await PDFDocument.create();
+  for (const sheet of document.querySelectorAll("#pdf-wrapper .a4-page")) {
+    const canvas = await html2pdf()
+      .set({ html2canvas: { scale: 2, windowWidth: 840 }, pagebreak: { mode: [] } })
+      .from(sheet).toCanvas().get("canvas");
+    const image = await pdf.embedJpg(canvas.toDataURL("image/jpeg", 0.96));
+    const page = pdf.addPage(PageSizes.A4);
+    page.drawImage(image, page.getSize());
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([await pdf.save()], {type:"application/pdf"}));
+  link.download = "Contrat_Black_Iris_Cars_" + document.getElementById("num_contrat").value + ".pdf";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+};
 const $ = (id) => document.getElementById(id);
 const notice = (t) => ($("notice").textContent = t);
 const id = location.hash.slice(1);
