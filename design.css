@@ -618,3 +618,471 @@ footer {
   display: block;
   margin-top: 12px;
 }
+/* Agency workspace */
+body {
+  background: #f5f5f4;
+  color: #111;
+  --primary: #111;
+  --danger: #111;
+}
+header {
+  background: white;
+  border-color: #ddd;
+  padding: 18px max(5vw, calc((100vw - 1080px) / 2));
+  color: #555;
+  font-size: 13px;
+}
+header a:first-child {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+  font-weight: 850;
+}
+a,
+small,
+header a,
+#stats b,
+p {
+  color: #171717;
+}
+small {
+  font-size: 10px;
+  letter-spacing: 1.65px;
+}
+p {
+  color: #565656;
+}
+main {
+  max-width: 1112px;
+  margin: 38px auto;
+}
+button,
+input,
+select,
+textarea,
+dialog,
+section,
+#stats div {
+  border-color: #ddd;
+  border-radius: 8px;
+  box-shadow: none;
+}
+button {
+  padding: 11px 16px;
+}
+button:hover {
+  background: #eee;
+  color: #000;
+}
+.gold,
+#client-signature-btn {
+  background: #111;
+  color: white;
+  border-color: #111;
+}
+.gold:hover,
+#client-signature-btn:hover {
+  background: #333;
+  color: white;
+}
+#login::before {
+  color: black;
+}
+#welcome:has(#login:not([hidden])) {
+  border: 1px solid #ddd;
+  border-top: 4px solid black;
+  border-radius: 4px;
+  padding: 40px;
+}
+#welcome:has(#login:not([hidden]))::before {
+  display: none;
+}
+#welcome:has(#login:not([hidden])) h1 {
+  font:
+    normal 42px/1.07 Georgia,
+    serif;
+  margin: 20px 0;
+}
+#welcome:has(#login[hidden]) {
+  padding: 0;
+  border: none;
+  background: none;
+  margin: 0 0 18px;
+}
+#welcome:has(#login[hidden]) h1,
+.studio h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -1.7px;
+}
+#dashboard nav a {
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#stats {
+  gap: 0;
+  background: white;
+  border: 1px solid #ddd;
+  margin-bottom: 20px;
+  border-radius: 10px;
+}
+#stats div {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: #555;
+  font-size: 13px;
+  position: relative;
+}
+#stats div + div:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  background: #ddd;
+}
+#stats b {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+#rows article {
+  border-color: #e6e6e6;
+}
+#rows article span > * {
+  display: block;
+}
+#rows article small {
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: 12px;
+  color: #666;
+}
+#rows article b {
+  font-size: 12px;
+  background: #eee;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+#rows article button:last-child {
+  border: none;
+  color: #444;
+  text-decoration: underline;
+}
+#extracted input:placeholder-shown {
+  background: #fafafa;
+}
+#signature-modal,
+dialog::backdrop {
+  background: #0006;
+}
+#modal-signature-pad {
+  background: #fafafa;
+  border: 1px dashed #aaa;
+}
+#actions,
+#admin-panel nav {
+  gap: 9px;
+}
+#admin-panel {
+  margin: 0 auto 22px;
+}
+#admin-panel #issue {
+  margin-left: auto;
+}
+#progress {
+  padding: 10px 0;
+  margin: 5px 0;
+}
+.mast {
+  display: none;
+}
+/* Version 4. Earlier contracts retain their original printed layout. */
+.modern .brand,
+.modern .vehicle svg {
+  display: none;
+}
+.modern .a4-page,
+.modern
+  .a4-page
+  :is(
+    h2,
+    h3,
+    h4,
+    span,
+    p,
+    em,
+    textarea,
+    input,
+    footer,
+    [id="agency-stamp"],
+    .print
+  ) {
+  color: #111 !important;
+  accent-color: black;
+}
+.modern .a4-page {
+  padding: 36px 40px;
+  box-shadow: 0 1px 6px #0001;
+}
+.modern .mast {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid black;
+  padding-bottom: 13px;
+  font: 12px/1.45 Arial;
+}
+.mast > div + div {
+  text-align: right;
+}
+.mast strong {
+  font-size: 17px;
+  letter-spacing: 1.3px;
+  font-weight: 800;
+}
+.modern .number {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font:
+    normal 35px/1.16 Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 17px 0 20px;
+}
+.modern .number em,
+.modern .number input {
+  font: 600 16px monospace;
+  letter-spacing: 0;
+}
+.modern .number input {
+  width: 124px;
+}
+.modern .grid {
+  border: none;
+  column-gap: 22px;
+  row-gap: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.modern .grid > div {
+  border: none;
+}
+.modern .grid > div:last-child {
+  display: none;
+}
+.modern .grid h3,
+.modern .grid h4,
+.modern .grid > div:nth-child(5):before,
+.modern .notes:before {
+  display: block;
+  background: #111;
+  color: white !important;
+  padding: 7px 10px;
+  text-align: left;
+  font: 700 11px/1.2 Arial;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-decoration: none;
+  margin: 0 0 6px;
+  border: none;
+}
+.modern .grid > div:nth-child(5):before {
+  content: "Période de location";
+}
+.modern .grid h3.inset {
+  background: none;
+  border-top: 1px solid black;
+  color: #111 !important;
+  padding: 10px 0 2px;
+  margin: 10px 0;
+  font-size: 11px;
+}
+.modern .notes:before {
+  content: "État des lieux";
+  grid-column: 1/-1;
+}
+.modern .notes label:nth-child(2) {
+  grid-row: 2/4;
+}
+.modern [data-fields] {
+  padding: 0;
+}
+.modern .grid label,
+.modern .fuel {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  min-height: 27px;
+}
+.modern .grid label:has(#adresse) {
+  min-height: 49px;
+}
+.modern .grid textarea,
+.modern .print {
+  background: white;
+  font-size: 13px;
+  line-height: 17px;
+  border: none;
+  border-bottom: 1px solid #bbb;
+  padding: 2px;
+  min-height: 22px;
+}
+.modern .grid textarea:focus {
+  outline: 1px solid #111;
+}
+.modern .fuel {
+  padding: 6px 0;
+}
+.modern .vehicle {
+  gap: 16px;
+  margin-top: 15px;
+}
+.modern .vehicle > div {
+  width: 50%;
+}
+.modern .grid > div:nth-child(5) label {
+  min-height: 34px;
+  display: flex;
+}
+.modern .bill label:has(#reste) {
+  background: white;
+  border-top: 1px solid black;
+}
+.modern .bill label {
+  gap: 0;
+  min-height: 25px;
+}
+.modern .sign {
+  border: 1px solid #aaa;
+  padding: 9px 10px;
+  font: 700 11px Arial;
+  letter-spacing: 0.4px;
+  min-height: 105px;
+}
+.modern .sign [data-fields] {
+  margin-top: 15px;
+}
+.modern .bill {
+  grid-row: 3/6;
+}
+.modern .grid > div:nth-child(5) {
+  grid-column: 1;
+}
+.modern .grid > div:nth-child(7) {
+  grid-column: 1;
+  grid-row: 4;
+}
+.modern .grid > div:nth-child(8) {
+  grid-column: 1;
+  grid-row: 5;
+}
+.modern footer {
+  border-top: 1px solid #111;
+  padding-top: 10px;
+  margin-top: 18px;
+  font: 11px/1.5 Arial;
+}
+.modern .conditions-col p {
+  font-size: 10.5px;
+}
+.modern .conditions-col h3 {
+  border-top: 1px solid #999;
+  padding-top: 6px;
+}
+@media (max-width: 820px) {
+  body:not(.pdf-mode) .modern .number {
+    margin: 16px 0;
+    font-size: 25px;
+  }
+  body:not(.pdf-mode) .modern .mast {
+    font-size: 10px;
+    gap: 8px;
+  }
+  body:not(.pdf-mode) .modern .mast strong {
+    font-size: 12px;
+  }
+  body:not(.pdf-mode) .modern .grid h3 {
+    background: #111;
+  }
+  body:not(.pdf-mode) .modern .grid h3.inset {
+    background: white;
+  }
+  body:not(.pdf-mode) .modern .grid > div:nth-child(5) label {
+    display: block;
+  }
+  body:not(.pdf-mode) .modern .grid label {
+    font-size: 12px;
+  }
+  body:not(.pdf-mode) .modern .a4-page {
+    padding: 16px;
+  }
+  body:not(.pdf-mode) .modern .grid textarea {
+    font-size: 16px;
+  }
+  #admin-panel #issue {
+    margin: 0;
+  }
+  #stats div {
+    padding: 15px;
+  }
+  #rows article {
+    gap: 7px;
+  }
+  #rows article span {
+    width: 100%;
+  }
+}
+.modern .a4-page .grid h3:not(.inset),
+.modern .a4-page .grid h4 {
+  color: white !important;
+}
+.modern .grid .notes label:nth-child(2) {
+  grid-column: 2;
+  grid-row: 2/4;
+}
+.modern .grid .notes label:first-child {
+  grid-row: 2;
+  grid-column: 1;
+}
+.modern .grid > div.bill {
+  grid-column: 2;
+  grid-row: 3;
+}
+.modern .grid > div:nth-child(8) {
+  grid-column: 2;
+  grid-row: 4;
+}
+.modern .grid > div.sign {
+  border: 1px solid #888;
+  min-height: 130px;
+}
+.modern .grid > div:nth-child(5) label {
+  min-height: 48px;
+  display: block;
+}
+.modern .grid > div:nth-child(5) textarea {
+  width: 100%;
+}
+.modern .sign [data-fields] {
+  margin-top: 8px;
+}
+.modern .grid > div:nth-child(1) label {
+  min-height: 30px;
+}
+.modern .grid > div:nth-child(3) label {
+  min-height: 32px;
+}
+.modern .grid .bill label {
+  min-height: 26px;
+}
+.modern .grid > div:nth-child(8) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}

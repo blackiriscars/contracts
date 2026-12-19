@@ -13,50 +13,12 @@ const labels = {
   permis: "Permis",
   permis_date: "Permis délivré le",
 };
-const patterns = {
-  nom: "nom(?: de famille)?|surname|last name|1[.]",
-  prenom: "prenoms?|given names?|first name|2[.]",
-  date_naiss: "(?:date de )?naissance|date of birth|born|3[.]",
-  tel: "tel(?:ephone)?|gsm|mobile|phone",
-  adresse: "adresse(?: au maroc)?|address|8[.]",
-  cin: "(?:numero de )?(?:c[.]?i[.]?n[.]?e?|passeport|passport|carte nationale)(?: n[°o]?)?",
-  cin_date: "(?:cin |passeport )?delivre le|date of issue",
-  permis:
-    "(?:numero de )?permis(?: de conduire)?(?: n[°o]?)?|licen[cs]e(?: no)?|5[.]",
-  permis_date: "permis delivre le|4a[.]?",
-};
+import { parse } from "./extract.js";
 const fold = (s) =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-export function parse(text) {
-  const result = {};
-  let license = false;
-  for (let line of text
-    .split(/\n/)
-    .map((s) => s.trim())
-    .filter(Boolean)) {
-    if (/permis de conduire|driving licen/.test(fold(line))) license = true;
-    for (let [k, p] of Object.entries(patterns).reverse()) {
-      const match = fold(line).match(new RegExp("^(?:" + p + ")(?:[ :–-]+|$)"));
-      if (!match) continue;
-      const value = line.slice(match[0].length).trim();
-      if (k === "cin_date" && license) k = "permis_date";
-      if (value && !result[k]) result[k] = value;
-      break;
-    }
-  }
-  const mrz = text.match(
-    /P<[A-Z]{3}([A-Z<]+?)<<([A-Z<]+)\s+([A-Z0-9<]{9})[0-9][A-Z]{3}(\d{6})/,
-  );
-  if (mrz) {
-    result.nom ||= mrz[1].replaceAll("<", " ").trim();
-    result.prenom ||= mrz[2].replaceAll("<", " ").trim();
-    result.cin ||= mrz[3].replaceAll("<", "");
-  }
-  return result;
-}
 async function ai(text, result) {
   const model = globalThis.LanguageModel;
   if (!model || (await model.availability()) !== "available") return false;
@@ -85,9 +47,52 @@ async function ai(text, result) {
 async function read(file, progress) {
   let ocr, pdf;
   async function scan(image) {
-    progress("Reconnaissance locale du document…");
-    ocr ||= await createWorker(["fra", "eng"]);
-    return (await ocr.recognize(image)).data.text;
+    progress("Chargement de la reconnaissance locale…");
+    ocr ||= await createWorker(["fra", "eng"], 1, {
+      logger: (m) => {
+        if (m.status === "recognizing text")
+          progress(
+            "Lecture du document · " + Math.round(m.progress * 100) + " %",
+          );
+      },
+    });
+    const source =
+      image instanceof Blob ? await createImageBitmap(image) : image;
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(3, 2200 / Math.max(source.width, source.height));
+    canvas.width = Math.round(source.width * scale);
+    canvas.height = Math.round(source.height * scale);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    source.close?.();
+    await ocr.setParameters({ tessedit_pageseg_mode: "6" });
+    const first = (await ocr.recognize(canvas, { rotateAuto: true })).data.text;
+    if (Object.keys(parse(first)).length >= 6) return first;
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height),
+      a = pixels.data,
+      hist = new Uint32Array(256);
+    for (let i = 0; i < a.length; i += 4) {
+      const v = Math.round(0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]);
+      hist[v]++;
+      a[i] = v;
+    }
+    let lo = 0,
+      hi = 255,
+      low = 0,
+      high = 0;
+    while (lo < 250 && (low += hist[lo]) < a.length * 0.005) lo++;
+    while (hi > lo + 1 && (high += hist[hi]) < a.length * 0.025) hi--;
+    for (let i = 0; i < a.length; i += 4)
+      a[i] = a[i + 1] = a[i + 2] = (255 * (a[i] - lo)) / Math.max(1, hi - lo);
+    ctx.putImageData(pixels, 0, 0);
+    await ocr.setParameters({ tessedit_pageseg_mode: "11" });
+    return (
+      first +
+      "\n" +
+      (await ocr.recognize(canvas, { rotateAuto: true })).data.text
+    );
   }
   try {
     if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name))
@@ -104,7 +109,7 @@ async function read(file, progress) {
       let page = content.items
         .map((t) => (t.str || "") + (t.hasEOL ? "\n" : " "))
         .join("");
-      if (page.trim().length < 35 || !Object.keys(parse(page)).length) {
+      if (page.trim().length < 35 || Object.keys(parse(page)).length < 3) {
         const v = p.getViewport({ scale: 1 }),
           view = p.getViewport({ scale: 2100 / Math.max(v.width, v.height) });
         const c = document.createElement("canvas");
@@ -112,7 +117,11 @@ async function read(file, progress) {
         c.height = view.height;
         await p.render({ canvasContext: c.getContext("2d"), viewport: view })
           .promise;
-        page += "\n" + (await scan(c));
+        try {
+          page += "\n" + (await scan(c));
+        } catch (e) {
+          if (!page.trim()) throw e;
+        }
       }
       raw += page + "\n";
     }
@@ -153,9 +162,16 @@ export async function importDriver(file, second) {
       input.name = key;
       input.value = data[key] || "";
       input.autocomplete = "off";
+      input.placeholder = "À compléter";
       label.append(input);
       fields.append(label);
     }
+    dialog.querySelector("p").textContent =
+      keys.filter((k) => data[k]).length +
+      " / " +
+      keys.length +
+      " champs détectés. Vérifiez chaque valeur avant validation.";
+    dialog.querySelector("details").open = !Object.keys(data).length;
     dialog.returnValue = "";
     dialog.onclose = () => {
       if (dialog.returnValue === "apply") {

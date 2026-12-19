@@ -6,7 +6,7 @@ const el = (id) => document.getElementById(id);
 const seal = el("seal"),
   ctx = seal.getContext("2d"),
   page = el("page");
-ctx.fillStyle = "#193984dd";
+ctx.fillStyle = "#101010ed";
 ctx.textAlign = "center";
 const lines = [
   "* BLACK IRIS CARS *",
@@ -130,15 +130,13 @@ el("save").onclick = run(async () => {
   for (const [i, m] of marks) {
     const v = (await pdf.getPage(i)).getViewport({ scale: 1 });
     const [x, y] = v.convertToPdfPoint(m.x * v.width, (m.y + m.h) * v.height);
-    out
-      .getPage(i - 1)
-      .drawImage(img, {
-        x,
-        y,
-        width: m.w * v.width,
-        height: m.h * v.height,
-        rotate: degrees(v.rotation),
-      });
+    out.getPage(i - 1).drawImage(img, {
+      x,
+      y,
+      width: m.w * v.width,
+      height: m.h * v.height,
+      rotate: degrees(v.rotation),
+    });
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -148,3 +146,23 @@ el("save").onclick = run(async () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 });
+const drop = el("drop");
+drop.ondragover = (e) => {
+  e.preventDefault();
+  drop.classList.add("over");
+};
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  if (!el("file").disabled && e.dataTransfer.files.length) {
+    el("file").files = e.dataTransfer.files;
+    el("file").dispatchEvent(new Event("change"));
+  }
+};
+el("file").addEventListener(
+  "change",
+  () =>
+    (drop.querySelector("strong").textContent =
+      el("file").files[0]?.name || "Choisir un fichier"),
+);

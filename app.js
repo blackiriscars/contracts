@@ -13,6 +13,7 @@ import {
   getDoc,
   onSnapshot,
   updateDoc,
+  deleteDoc,
   setDoc,
   serverTimestamp,
   Timestamp,
@@ -104,13 +105,23 @@ function draw() {
       continue;
     const row = document.createElement("article"),
       label = document.createElement("span");
-    label.textContent =
-      title +
-      " · " +
-      state +
-      " · " +
-      (d.signedAt || d.expires).toDate().toLocaleString("fr-FR");
-    row.append(label);
+    const who = document.createElement("strong"),
+      when = document.createElement("small");
+    who.textContent = [v.nom, v.prenom].filter(Boolean).join(" ");
+    when.textContent = [
+      "Nº " + v.num_contrat,
+      v.immatriculation,
+      (d.signedAt ? "Signé le " : "Échéance ") +
+        (d.signedAt || d.expires).toDate().toLocaleString("fr-FR"),
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    label.append(who, when);
+    const badge = document.createElement("b");
+    badge.textContent =
+      { Signés: "Signé", Expirés: "Expiré", Révoqués: "Révoqué" }[state] ||
+      state;
+    row.append(label, badge);
     function button(text, fn) {
       const b = document.createElement("button");
       b.textContent = text;
@@ -138,6 +149,31 @@ function draw() {
           "Aperçu • " + state;
       });
     if (d.signature) button("Voir le PDF", () => openContract(d));
+    if (d.status === "signed") {
+      button("Supprimer", async (e) => {
+        const target = e.currentTarget;
+        if (
+          !confirm(
+            "Supprimer définitivement le contrat signé " +
+              title +
+              " ? La signature sera aussi supprimée. Téléchargez une copie avant de continuer si nécessaire.",
+          )
+        )
+          return;
+        target.disabled = true;
+        try {
+          await deleteDoc(r.ref);
+          notice("Contrat supprimé.");
+        } catch (err) {
+          target.disabled = false;
+          alert(
+            err.code === "permission-denied"
+              ? "Suppression refusée. Vérifiez la règle de suppression dans Firestore."
+              : "Suppression impossible. Vérifiez votre connexion.",
+          );
+        }
+      });
+    }
     rows.append(row);
   }
   $("stats").replaceChildren(
@@ -257,7 +293,7 @@ async function start() {
         expires: Timestamp.fromMillis(end),
         status: "pending",
         payload: {
-          version: 3,
+          version: 4,
           d,
           s: stamp.display === "block",
           t: stamp.top,
