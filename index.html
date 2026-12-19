@@ -1,22 +1,22 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Contrats • Black Iris Cars</title>
-<script type="module" crossorigin src="./assets/index-B8EQY1QZ.js"></script>
+<script type="module" crossorigin src="./assets/index-D1MwhDmV.js"></script>
 <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DUjHZjTj.js">
-<link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-BonPLR5H.js">
-<link rel="stylesheet" crossorigin href="./assets/index-B4TdAijP.css">
+<link rel="modulepreload" crossorigin href="./assets/design-DtLwOEmv.js">
+<link rel="stylesheet" crossorigin href="./assets/design-BFrx9ANa.css">
 
-<body><header><a href="./"><b>BI</b> Black Iris Cars</a><span>Gestion locative</span></header>
+<body><header><a href="./">Black Iris Cars</a><span>Location / Rabat</span></header>
 <main><div id="desk"><section id="welcome"><small>ESPACE AGENCE</small><h1>Contrats de location</h1><p id="notice" role="status">Connexion…</p><button hidden id="login" class="gold">Connexion Google</button></section>
-<div hidden id="dashboard"><nav><button class="gold" id="create">＋ Nouveau contrat</button><a href="./stamp.html">Tampon externe ↗</a><button id="logout">Déconnexion</button></nav><div id="stats"></div><section><input id="search" type="search" placeholder="Rechercher un nom ou un n° de contrat"><div id="rows"></div></section></div></div>
-<section id="admin-panel"><nav id="actions"><button id="import1">↥ Locataire</button><button id="import2">↥ 2ᵉ conducteur</button><button id="stamp">Cachet agence</button><button onclick="downloadPDF()">PDF</button></nav>
+<div hidden id="dashboard"><nav><button class="gold" id="create">＋ Nouveau contrat</button><a href="./stamp.html?v=4">Tampon externe</a><button id="logout">Déconnexion</button></nav><div id="stats"></div><section><input id="search" type="search" placeholder="Rechercher un nom ou un n° de contrat"><div id="rows"></div></section></div></div>
+<section id="admin-panel"><nav id="actions"><button id="import1">Importer · Locataire</button><button id="import2">Importer · 2ᵉ conducteur</button><button id="stamp">Cachet agence</button><button onclick="downloadPDF()">PDF</button></nav>
 <p id="progress" role="status">Importez une photo ou un PDF par conducteur, puis vérifiez les champs.</p>
 <nav><label>Validité <select id="link-expiry-select"><option value="15">15 min</option><option value="60">1 h</option><option value="1440" selected>24 h</option><option value="10080">7 jours</option></select></label><label>ou jusqu’au <input id="deadline" type="datetime-local"></label><button id="issue" class="gold">Créer le lien</button></nav>
 <div id="link-result-container"><p>Lien créé · Partagez-le uniquement avec le signataire.</p><input id="short-link-result" readonly><button id="copy">Copier</button><a href="./">Mes contrats</a></div></section>
 <section id="client-panel"><div>Vérifiez les deux pages du contrat avant de signer.</div><button hidden id="download" class="gold" onclick="downloadPDF()">Télécharger ma copie</button></section>
 <dialog id="review"><h2></h2><p>Vérifiez les données. Un champ vide conserve la valeur actuelle.</p><form method="dialog"><div id="extracted"></div><details><summary>Texte reconnu</summary><pre></pre></details><nav><button value="cancel">Annuler</button><button value="apply" class="gold">Remplir le contrat</button></nav></form></dialog>
 <div id="signature-modal"><section><h2>Votre signature</h2><canvas id="modal-signature-pad"></canvas><nav><button onclick="closeSignatureModal()">Annuler</button><button onclick="clearSignature()">Effacer</button><button class="gold" onclick="saveSignature()">Valider</button></nav></section></div>
-<div id="pdf-wrapper"><div class="a4-page" id="page-1">
-<div class="brand"><div><svg width="235" height="38" viewBox="0 0 235 38"><path fill="#203d62" d="M3 34Q4 17 78 15Q137 -9 202 10L232 15 209 26 161 28Q219 13 162 7Q125 3 84 17L99 20Q21 19 3 34Z"/></svg><br>BLACK IRIS CAR</div><div>BLACK IRIS CAR<strong>Location de voitures　 كراء السيارات</strong><strong>Rent Car</strong><span>10, Rue Ouarzazat Hassan – Rabat<br>Tél. 06 61 90 91 11 · 06 05 31 32 12<br>06 02 02 04 02</span></div></div>
-<div class="number">CONTRAT DE LOCATION　<em>Nº <input class="data-input" aria-label="Numéro du contrat" id="num_contrat" maxlength="10"></em></div>
+<div id="pdf-wrapper" class="modern"><div class="a4-page" id="page-1">
+<div class="mast"><div><strong>BLACK IRIS CARS</strong><br>10, rue Ouarzazat, Hassan · Rabat</div><div>06 61 90 91 11 · 06 05 31 32 12<br>06 02 02 04 02</div></div><div class="brand"><div><svg width="235" height="38" viewBox="0 0 235 38"><path fill="#203d62" d="M3 34Q4 17 78 15Q137 -9 202 10L232 15 209 26 161 28Q219 13 162 7Q125 3 84 17L99 20Q21 19 3 34Z"/></svg><br>BLACK IRIS CAR</div><div>BLACK IRIS CAR<strong>Location de voitures　 كراء السيارات</strong><strong>Rent Car</strong><span>10, Rue Ouarzazat Hassan – Rabat<br>Tél. 06 61 90 91 11 · 06 05 31 32 12<br>06 02 02 04 02</span></div></div>
+<div class="number">Contrat de location <em>Nº <input class="data-input" aria-label="Numéro du contrat" id="num_contrat" maxlength="12"></em></div>
 <div class="grid"><div><h3>LE LOCATAIRE</h3><div data-fields="nom:NOM|prenom:PRÉNOM|date_naiss:DATE DE NAISSANCE|tel:TÉLÉPHONE|adresse:ADRESSE AU MAROC|cin:PASSEPORT / C.I.N. Nº|cin_date:DÉLIVRÉ LE|permis:PERMIS DE CONDUIRE Nº|permis_date:DÉLIVRÉ LE"></div></div>
 <div><h3>LE VÉHICULE EN LOCATION</h3><div data-fields="marque:MARQUE / MODÈLE|immatriculation:IMMATRICULATION"></div>
 <div class="fuel">CARBURANT　<label>Sans plomb<input type="radio" name="fuel" class="data-input" id="carb_sp"></label>　<label>Gasoil<input type="radio" name="fuel" class="data-input" id="carb_gas"></label></div>
@@ -121,6 +121,7 @@ document.addEventListener('input',e=>{
  syncFields()
 })
 function renderContract(payload){
+ document.getElementById('pdf-wrapper').classList.toggle('modern',payload.version>=4)
  document.getElementById('pdf-wrapper').style.display='flex'
  for(const field of document.querySelectorAll('.data-input')){
  let v=payload.d[field.id]
@@ -140,7 +141,7 @@ async function downloadPDF(){
 
         function initSignatureModal() {
             mCanvas.width = mCanvas.clientWidth; mCanvas.height = 200; 
-            mCtx.strokeStyle = '#0f172a'; mCtx.lineWidth = 3; mCtx.lineCap = 'round';
+            mCtx.strokeStyle = '#101010'; mCtx.lineWidth = 3; mCtx.lineCap = 'round';
             mCanvas.onmousedown = (e) => { isDrawing = true; mCtx.beginPath(); mCtx.moveTo(...getCoords(e)); };
             mCanvas.onmousemove = (e) => { if(isDrawing){ mCtx.lineTo(...getCoords(e)); mCtx.stroke(); }};
             mCanvas.onmouseup = mCanvas.onmouseout = () => isDrawing = false;
