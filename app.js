@@ -119,9 +119,14 @@ function draw() {
     .join("   ·   ");
 }
 async function start() {
-  if (!import.meta.env.VITE_FIREBASE_CONFIG)
-    return notice("Configuration Firebase requise");
-  const app = initializeApp(JSON.parse(import.meta.env.VITE_FIREBASE_CONFIG));
+  const app = initializeApp({
+    apiKey: "AIzaSyC2dVDb3HtvZ-DLFxCGu6z31LbiTdfmwos",
+    authDomain: "black-iris-contract.firebaseapp.com",
+    projectId: "black-iris-contract",
+    storageBucket: "black-iris-contract.firebasestorage.app",
+    messagingSenderId: "300994246402",
+    appId: "1:300994246402:web:e4fe68b5c9d48a52edf41b",
+  });
   const db = getFirestore(app),
     auth = getAuth(app),
     contracts = collection(db, "contracts");
