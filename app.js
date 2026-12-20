@@ -73,6 +73,7 @@ function openContract(data) {
   document.body.classList.add("client-mode");
   $("client-panel").style.display = "block";
   window.renderContract(data.payload);
+  $("third-phone").hidden = Boolean(data.signature && !data.payload.fullStamp);
   document.querySelectorAll(".data-input").forEach((i) => {
     i.readOnly = true;
     i.disabled = i.type === "radio" || i.tagName === "SELECT";
@@ -154,14 +155,19 @@ function draw() {
           "Aperçu • " + state;
       });
     if (d.signature) button("Voir le PDF", () => openContract(d));
-    if (d.status === "signed") {
+    if (["signed", "revoked"].includes(d.status)) {
       button("Supprimer", async (e) => {
         const target = e.currentTarget;
         if (
           !confirm(
-            "Supprimer définitivement le contrat signé " +
+            "Supprimer définitivement le contrat " +
+              (d.status === "signed" ? "signé " : "révoqué ") +
               title +
-              " ? La signature sera aussi supprimée. Téléchargez une copie avant de continuer si nécessaire.",
+              " ? " +
+              (d.status === "signed"
+                ? "La signature sera aussi supprimée. "
+                : "") +
+              "Cette action est irréversible.",
           )
         )
           return;
@@ -303,6 +309,7 @@ async function start() {
         status: "pending",
         payload: {
           version: 5,
+          fullStamp: true,
           d,
           s: stamp.display === "block",
           t: stamp.top,

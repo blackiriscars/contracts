@@ -8,7 +8,7 @@ service cloud.firestore {
     function pending() {
       return resource.data.status == 'pending' && request.time < resource.data.expires;
     }
-    allow delete: if owner() && resource.data.status == 'signed';
+    allow delete: if owner() && resource.data.status in ['signed', 'revoked'];
     allow list: if owner();
     allow get: if owner() || pending();
     allow create: if owner() && request.resource.data.status == 'pending'
