@@ -1,3 +1,4 @@
+import { clean, latin, suspect } from "./latin.js";
 import "./client-import.css";
 import { parse } from "./extract.js";
 import { suggestions } from "./client-fields.js";
@@ -43,6 +44,20 @@ function candidates(pages) {
       if (!value || fields[key].some((c) => c.page === page)) continue;
       fields[key].push({ value, page });
     }
+  }
+  for (const k of keys) {
+    fields[k] = fields[k]
+      .map((c) => {
+        const value = clean(k, c.value);
+        return {
+          ...c,
+          value,
+          uncertain:
+            c.uncertain || pages[c.page].confidence < 78 || suspect(k, value),
+        };
+      })
+      .filter((c) => c.value)
+      .sort((a, b) => Number(a.uncertain) - Number(b.uncertain));
   }
   for (const k of keys)
     fields[k] = fields[k].filter(
@@ -156,7 +171,7 @@ field("retry").onclick = () => {
 
 function apply() {
   const values = Object.fromEntries(
-    keys.map((k) => [k, field(k).value.trim()]),
+    keys.map((k) => [k, clean(k, field(k).value)]),
   );
   if (!session?.ready || field("apply").disabled) return;
   const changes = second
@@ -169,6 +184,7 @@ function apply() {
   for (const [key, val] of Object.entries(changes))
     if (val) byId(key).value = val;
   window.syncFields();
+  window.dispatchEvent(new Event("contract-change"));
   message.textContent =
     (second ? "2ᵉ conducteur" : "Locataire") +
     " · Informations importées. Vérifiez les champs.";
@@ -243,16 +259,12 @@ field("zoom").onclick = field("image").onclick = () => {
 };
 
 function validate() {
-  const incomplete = keys.some(
-    (k) => session.pending.has(k) && !field(k).value.trim(),
-  );
   const hasData = keys.some((k) => field(k).value.trim());
   field("apply").disabled =
     session.loading ||
     session.reading ||
     !session.pages.some((p) => p.include) ||
-    !hasData ||
-    incomplete;
+    !hasData;
 }
 function annotate(key, candidate) {
   const note = byId("review-note-" + key);
@@ -282,6 +294,12 @@ for (const k of keys)
     session.manual.add(k);
     annotate(k);
   };
+for (const k of keys)
+  field(k).onblur = () => {
+    if (!session?.ready || !session.manual.has(k)) return;
+    field(k).value = clean(k, field(k).value);
+    validate();
+  };
 field("type").onchange = () => {
   session.manual.add("id");
   annotate("id");
@@ -298,26 +316,30 @@ function populate() {
     const choices = fields[k];
     const list = byId("choices-" + k);
     list.replaceChildren();
-    const weak = k === "address" && choices[0]?.uncertain;
+    const weak = choices[0]?.uncertain;
     if (!session.manual.has(k) && session.readingKey !== k)
-      choose(k, choices.length === 1 && !weak ? choices[0] : null);
+      choose(
+        k,
+        choices.length > 1 ? { ...choices[0], uncertain: true } : choices[0],
+      );
     if (choices.length > 1 || weak)
       for (const c of choices) {
         const b = document.createElement("button");
         b.type = "button";
         b.textContent = (c.type ? c.type + " · " : "") + c.value;
         b.onclick = () => {
+          session.manual.add(k);
           choose(k, c);
           showPage(c.page);
         };
         list.append(b);
       }
   }
-  const mixed = !field("selection").hidden;
+  const mixed = session.pending.size > 0;
   const none = keys.every((k) => !fields[k].length);
   field("tip").className = mixed || none ? "notice" : "";
   field("tip").textContent = mixed
-    ? "Plusieurs identités ou numéros possibles. Cochez uniquement les documents du même client avant de corriger les champs."
+    ? "Toutes les pages ont été regroupées. Vérifiez les variantes proposées pour chaque champ."
     : session.loading
       ? "Vous pouvez déjà corriger les champs ou encadrer une zone."
       : none
@@ -328,15 +350,10 @@ function populate() {
 function review() {
   session.ready = true;
   const { pages } = session;
-  const options = candidates(pages);
+
   field("pages").replaceChildren();
   field("selection").replaceChildren();
-  const mixed =
-    !session.loading &&
-    ["name", "id", "permis"]
-      .filter((k) => keys.includes(k))
-      .some((k) => options[k].length > 1);
-  field("selection").hidden = !mixed;
+  field("selection").hidden = true;
   pages.forEach((p, i) => {
     const view = document.createElement("button");
     view.type = "button";
@@ -348,26 +365,6 @@ function review() {
     view.append(thumb);
     view.onclick = () => showPage(i);
     field("pages").append(view);
-    if (!mixed) return;
-    p.include = false;
-    const row = document.createElement("label");
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    const label = p.fields.find((c) => c.field === "name") || p.fields[0];
-    row.append(
-      box,
-      document.createTextNode(
-        "Doc. " + (i + 1) + " · " + (label?.value || "Vérifier l’image"),
-      ),
-    );
-    box.onchange = () => {
-      session.manual.clear();
-      resetZone();
-      p.include = box.checked;
-      showPage(i);
-      populate();
-    };
-    field("selection").append(row);
   });
   field("title").textContent = "Vérifier les informations";
   field("progress").hidden = true;
@@ -442,7 +439,11 @@ async function start(files) {
           return;
         }
         const page = session.pages[i];
-        Object.assign(page, { text: result.text, fields: result.fields });
+        Object.assign(page, {
+          text: result.text,
+          fields: result.fields,
+          confidence: result.confidence,
+        });
         if (!page.rotated) page.rotation = result.angle;
         if (i === session.index && !session.drag) setView();
         populate();
@@ -598,22 +599,25 @@ paper.onpointerup = async (e) => {
   const prior = field(k).value;
   try {
     const { regionText } = await import("./scanner.js");
-    const native = p.words
-      .filter((word) => {
-        let { x, y } = word;
-        for (let i = 0; i < p.rotation % 360; i += 90) [x, y] = [1 - y, x];
-        return (
-          x >= rect.x &&
-          x <= rect.x + rect.w &&
-          y >= rect.y &&
-          y <= rect.y + rect.h
-        );
-      })
-      .map((w) => w.value)
-      .join(" ");
-    const text =
-      native ||
-      (await regionText(p.image, p.rotation, rect, job.abort.signal, k));
+    const native = latin(
+      p.words
+        .filter((word) => {
+          let { x, y } = word;
+          for (let i = 0; i < p.rotation % 360; i += 90) [x, y] = [1 - y, x];
+          return (
+            x >= rect.x &&
+            x <= rect.x + rect.w &&
+            y >= rect.y &&
+            y <= rect.y + rect.h
+          );
+        })
+        .map((w) => w.value)
+        .join(" "),
+    );
+    const result = native
+      ? { text: native, uncertain: false }
+      : await regionText(p.image, p.rotation, rect, job.abort.signal, k);
+    const text = clean(k, result.text);
     if (job !== session) return;
     if (!text)
       return resetZone(
@@ -622,9 +626,16 @@ paper.onpointerup = async (e) => {
     if (prior === field(k).value) {
       job.manual.add(k);
       field(k).value = text;
-      annotate(k);
+      annotate(k, {
+        page: job.index,
+        uncertain: result.uncertain || suspect(k, text),
+      });
     }
-    resetZone("Vérifiez le texte sélectionné.");
+    resetZone(
+      result.uncertain
+        ? "Vérifiez le texte sélectionné. Certains mots peu lisibles peuvent manquer."
+        : "Vérifiez le texte sélectionné.",
+    );
   } catch {
     if (job === session)
       resetZone("Lecture impossible. Corrigez le champ à la main.");

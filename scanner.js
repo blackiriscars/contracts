@@ -1,3 +1,4 @@
+import { latin } from "./latin.js";
 import { extractFields } from "./client-fields.js";
 
 const asset = (path) => new URL("./vendor/" + path, document.baseURI).href;
@@ -146,7 +147,16 @@ function regions(c) {
   });
 }
 
-async function openReader(signal, progress, langs = ["fra", "eng"]) {
+const engines = new WeakMap();
+function openReader(signal, progress) {
+  if (!engines.has(signal)) {
+    const engine = loadReader(signal, progress);
+    engines.set(signal, engine);
+    engine.catch(() => engines.delete(signal));
+  }
+  return engines.get(signal);
+}
+async function loadReader(signal, progress) {
   const { default: T } = await import(
     /* @vite-ignore */ asset("ocr/tesseract.min.js")
   );
@@ -155,12 +165,12 @@ async function openReader(signal, progress, langs = ["fra", "eng"]) {
   const failure = new Promise((_, reject) => {
     failed = () => reject(new Error("ocr"));
   });
-  const loading = T.createWorker(langs, T.OEM.LSTM_ONLY, {
+  const loading = T.createWorker(["fra", "eng"], T.OEM.LSTM_ONLY, {
     workerPath: asset("ocr/worker.min.js"),
     corePath: asset("ocr/"),
     langPath: asset("ocr/"),
     workerBlobURL: false,
-    cacheMethod: "none",
+    cacheMethod: "write",
     errorHandler: failed,
     logger: (event) => {
       if (event.status === "recognizing text" && !signal.aborted)
@@ -180,10 +190,6 @@ async function openReader(signal, progress, langs = ["fra", "eng"]) {
   };
   signal.addEventListener("abort", stop, { once: true });
   return {
-    close() {
-      signal.removeEventListener("abort", stop);
-      reader.terminate();
-    },
     async read(c, block = false) {
       const result = await Promise.race([
         reader.recognize(
@@ -203,6 +209,26 @@ async function openReader(signal, progress, langs = ["fra", "eng"]) {
   };
 }
 
+function reliableText(blocks, fallback) {
+  const lines = (blocks || []).flatMap((block) =>
+    block.paragraphs.flatMap((p) => p.lines),
+  );
+  if (!lines.length) return latin(fallback);
+  return latin(
+    lines
+      .map((line) =>
+        line.words
+          .filter(
+            (w) =>
+              w.confidence >= 52 ||
+              (/^\d+$/.test(w.text) && w.confidence >= 30),
+          )
+          .map((w) => w.text)
+          .join(" "),
+      )
+      .join("\n"),
+  );
+}
 async function recognize(c, reader, signal) {
   // Try other orientations only on weak reads. A scan may contain two
   // different orientations, so this runs separately on each detected card.
@@ -210,13 +236,14 @@ async function recognize(c, reader, signal) {
   for (const angle of c.height > c.width ? [0, 90, 270] : [0, 180]) {
     signal.throwIfAborted();
     const frame = turn(c, angle);
-    const scale = Math.min(1, 1550 / Math.max(frame.width, frame.height));
+    const scale = Math.min(1, 1450 / Math.max(frame.width, frame.height));
     const turned = canvas(frame.width * scale, frame.height * scale);
     const context = turned.getContext("2d");
     context.filter = "grayscale(1) contrast(1.26)";
     context.drawImage(frame, 0, 0, turned.width, turned.height);
     if (frame !== c) release(frame);
-    const { text, confidence, blocks } = await reader.read(turned);
+    const { text: raw, confidence, blocks } = await reader.read(turned);
+    const text = reliableText(blocks, raw);
     release(turned);
     const fields = extractFields(text);
     // OCR confidence is a hint for review, never an identity check.
@@ -243,7 +270,8 @@ async function recognize(c, reader, signal) {
       confidence +
       Math.min(headings, 4) * 14 +
       new Set(fields.map((f) => f.field)).size * 40;
-    if (!best || best.score < score) best = { text, fields, score, angle };
+    if (!best || best.score < score)
+      best = { text, fields, score, angle, confidence };
     if (
       (fields.length && (headings || confidence > 60)) ||
       headings >= 2 ||
@@ -266,6 +294,7 @@ export async function scan(files, signal, report, add, onRead, chosen) {
   const pages = [];
   async function processPage(c, text = "", words = []) {
     try {
+      text = latin(text);
       const nativeFields = extractFields(text);
       const sections = nativeFields.length ? [c] : regions(c);
       for (const section of sections) {
@@ -275,7 +304,7 @@ export async function scan(files, signal, report, add, onRead, chosen) {
           text,
           fields: nativeFields,
           words: section === c ? words : [],
-          done: new Set(nativeFields.map((f) => f.field)).size >= 2,
+          done: nativeFields.length > 0 || text.length > 95,
         };
         pages.push(item);
         add(item);
@@ -355,16 +384,17 @@ export async function scan(files, signal, report, add, onRead, chosen) {
         signal.throwIfAborted();
         const fields = [...pages[i].fields, ...best.fields];
         onRead(i, {
-          text: best.text || pages[i].text,
+          text: [pages[i].text, best.text].filter(Boolean).join("\n"),
           fields,
           angle: best.angle,
+          confidence: best.confidence,
         });
       } finally {
         release(c);
       }
     }
   } finally {
-    reader?.close();
+    // The import dialog owns the worker until it closes.
   }
 }
 
@@ -374,7 +404,11 @@ export async function regionText(image, angle, rect, signal, task) {
   const rotated = turn(src, angle % 360);
   const w = rotated.width * rect.w,
     h = rotated.height * rect.h;
-  const scale = Math.min(3, 1800 / Math.max(w, h));
+  const scale = Math.min(
+    5,
+    2400 / Math.max(w, h),
+    Math.max(1, 1100 / w, 90 / h),
+  );
   const crop = canvas(w * scale + 26, h * scale + 26);
   const ctx = crop.getContext("2d");
   ctx.fillStyle = "white";
@@ -393,16 +427,22 @@ export async function regionText(image, angle, rect, signal, task) {
   );
   release(src);
   if (rotated !== src) release(rotated);
-  const engine = await openReader(
-    signal,
-    () => {},
-    task === "address" ? ["fra", "ara"] : ["fra", "eng"],
-  );
   try {
+    const engine = await openReader(signal, () => {});
     const result = await engine.read(crop, true);
-    return result.text.replace(/\\s+/g, " ").trim();
+    const words = (result.blocks || []).flatMap((b) =>
+      b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)),
+    );
+
+    const text =
+      task === "address"
+        ? reliableText(result.blocks, result.text)
+        : latin(result.text);
+    return {
+      text,
+      uncertain: result.confidence < 78 || words.some((w) => w.confidence < 65),
+    };
   } finally {
     release(crop);
-    engine.close();
   }
 }

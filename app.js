@@ -1,3 +1,4 @@
+import { values, draftManager } from "./drafts.js";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -14,7 +15,7 @@ import {
   onSnapshot,
   updateDoc,
   deleteDoc,
-  setDoc,
+  writeBatch,
   serverTimestamp,
   Timestamp,
 } from "firebase/firestore";
@@ -58,6 +59,7 @@ const notice = (t) => ($("notice").textContent = t);
 const id = location.hash.slice(1);
 const url = (k) => location.origin + location.pathname + "#" + k;
 let records = [];
+const drafts = draftManager();
 function show(ink) {
   $("final-signature-img").src = ink;
   $("final-signature-img").style.display = "block";
@@ -89,6 +91,7 @@ function draw() {
   rows.replaceChildren();
   let totals = { "En attente": 0, Signés: 0, Expirés: 0, Révoqués: 0 };
   for (const r of records) {
+    if (!r.data().payload?.d || !r.data().expires?.toMillis) continue;
     const d = r.data(),
       v = d.payload.d;
     const state =
@@ -128,7 +131,9 @@ function draw() {
       b.onclick = fn;
       row.append(b);
     }
+    button("Dupliquer", () => drafts.begin(r, "copy"));
     if (state === "En attente") {
+      button("Modifier", () => drafts.begin(r, "edit"));
       button("Copier le lien", async () => {
         await navigator.clipboard.writeText(url(r.id));
         notice("Lien copié");
@@ -226,6 +231,7 @@ async function start() {
       notice("Connexion impossible"),
     );
   $("logout").onclick = async () => {
+    drafts.clear();
     await signOut(auth);
     location.reload();
   };
@@ -247,8 +253,11 @@ async function start() {
     stop = onSnapshot(
       contracts,
       (s) => {
-        $("dashboard").hidden = false;
-        notice("Historique des contrats");
+        drafts.connect(user.uid);
+        if (!drafts.active() && $("admin-panel").style.display !== "block") {
+          $("dashboard").hidden = false;
+          notice("Historique des contrats");
+        }
         records = s.docs.sort((a, b) => b.data().created - a.data().created);
         draw();
       },
@@ -260,35 +269,35 @@ async function start() {
   });
   $("search").oninput = draw;
   setInterval(draw, 30000);
-  $("create").onclick = () => {
-    $("dashboard").hidden = true;
-    $("admin-panel").style.display = "block";
-    $("pdf-wrapper").style.display = "flex";
-    $("num_contrat").value = String(Date.now()).slice(-8);
-    notice("Nouveau contrat");
-    $("rabat_le").value = new Date().toLocaleDateString("fr-FR");
-    window.syncFields();
-  };
+  $("create").onclick = () => drafts.begin();
   $("deadline").onchange = () =>
     ($("link-expiry-select").disabled = !!$("deadline").value);
   $("issue").onclick = async () => {
-    const d = {};
-    for (const i of document.querySelectorAll(".data-input")) {
-      if (i.type === "radio") {
-        if (i.checked) d[i.id] = true;
-      } else d[i.id] = i.value;
-    }
+    const d = values();
     const end = $("deadline").value
       ? Date.parse($("deadline").value)
       : Date.now() + 60000 * Number($("link-expiry-select").value);
     if (!d.num_contrat.trim()) return alert("Numéro de contrat requis");
     if (!d.nom.trim() || !(end > Date.now()))
       return alert("Nom et expiration future requis");
+    const source = drafts.source();
+    const prior = records.find((r) => r.id === source)?.data();
+    if (source && (!prior || prior.status !== "pending"))
+      return alert(
+        "Ce contrat a déjà été signé ou révoqué. Aucun lien n’a été créé.",
+      );
+    if (
+      source &&
+      !confirm("Créer le nouveau lien et rendre l’ancien inutilisable ?")
+    )
+      return;
     const stamp = $("agency-stamp").style;
     $("issue").disabled = true;
     try {
       const ref = doc(contracts);
-      await setDoc(ref, {
+      const batch = writeBatch(db);
+      if (source) batch.update(doc(contracts, source), { status: "revoked" });
+      batch.set(ref, {
         created: Date.now(),
         expires: Timestamp.fromMillis(end),
         status: "pending",
@@ -301,6 +310,11 @@ async function start() {
           sc: currentStampScale,
         },
       });
+      $("pdf-wrapper").inert = true;
+      $("admin-panel").inert = true;
+      await batch.commit();
+      $("admin-panel").inert = false;
+      drafts.finish();
       $("actions").style.display = "none";
       $("damage-help").hidden = true;
       $("issue").parentElement.style.display = "none";
@@ -313,7 +327,13 @@ async function start() {
         .querySelectorAll(".data-input")
         .forEach((i) => (i.disabled = true));
     } catch {
-      alert("Contrat non enregistré");
+      $("pdf-wrapper").inert = false;
+      $("admin-panel").inert = false;
+      alert(
+        source
+          ? "Modification refusée. Vérifiez si le contrat a déjà été signé. Votre brouillon est conservé."
+          : "Contrat non enregistré. Votre brouillon est conservé.",
+      );
       $("issue").disabled = false;
     }
   };
@@ -335,4 +355,5 @@ $("copy").onclick = async () => {
 $("stamp").onclick = () => {
   const style = $("agency-stamp").style;
   style.display = style.display === "block" ? "none" : "block";
+  window.dispatchEvent(new Event("contract-change"));
 };

@@ -1133,3 +1133,8 @@ body:not(.pdf-mode):not(.client-mode) .inspection #damage-help:not([hidden]) {
 #client-review input[type="checkbox"] {
   width: auto;
 }
+#resumeBar:not([hidden]){display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:white;padding:16px;margin-top:16px;border:1px solid #ddd;border-radius:10px}
+#resumeName{margin-right:auto}
+#saved{display:block;margin-top:16px;font-size:12px;letter-spacing:0;font-weight:500}
+#rows article span{flex:1 1 250px}
+#rows article small{line-height:1.7}
