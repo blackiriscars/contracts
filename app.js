@@ -293,7 +293,7 @@ async function start() {
         expires: Timestamp.fromMillis(end),
         status: "pending",
         payload: {
-          version: 4,
+          version: 5,
           d,
           s: stamp.display === "block",
           t: stamp.top,
@@ -302,6 +302,7 @@ async function start() {
         },
       });
       $("actions").style.display = "none";
+      $("damage-help").hidden = true;
       $("issue").parentElement.style.display = "none";
       $("progress").textContent =
         "Contrat enregistré. Les champs sont verrouillés.";
@@ -321,28 +322,7 @@ start().catch(() =>
   notice("Ce lien est expiré, déjà utilisé ou indisponible."),
 );
 
-for (const i of [1, 2]) {
-  $("import" + i).onclick = () => {
-    const pick = document.createElement("input");
-    pick.type = "file";
-    pick.accept = "image/*,application/pdf";
-    pick.onchange = async () => {
-      const f = pick.files[0];
-      if (!f) return;
-      const buttons = ["import1", "import2", "issue"].map($);
-      buttons.forEach((b) => (b.disabled = true));
-      try {
-        const { importDriver } = await import("./reader.js");
-        await importDriver(f, i === 2);
-      } catch {
-        $("progress").textContent = "Module indisponible. Rechargez la page.";
-      } finally {
-        buttons.forEach((b) => (b.disabled = false));
-      }
-    };
-    pick.click();
-  };
-}
+import "./client-import.js";
 $("copy").onclick = async () => {
   $("short-link-result").select();
   try {
