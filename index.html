@@ -1,27 +1,28 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Contrats • Black Iris Cars</title>
-<script type="module" crossorigin src="./assets/index-D1MwhDmV.js"></script>
-<link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DUjHZjTj.js">
-<link rel="modulepreload" crossorigin href="./assets/design-DtLwOEmv.js">
-<link rel="stylesheet" crossorigin href="./assets/design-BFrx9ANa.css">
+<script type="module" crossorigin src="./assets/index-dKVt3spp.js"></script>
+<link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-CGguqr29.js">
+<link rel="modulepreload" crossorigin href="./assets/design-CFt3PxRv.js">
+<link rel="stylesheet" crossorigin href="./assets/design-q0ccLPzs.css">
+<link rel="stylesheet" crossorigin href="./assets/index-BfbUEpOt.css">
 
 <body><header><a href="./">Black Iris Cars</a><span>Location / Rabat</span></header>
 <main><div id="desk"><section id="welcome"><small>ESPACE AGENCE</small><h1>Contrats de location</h1><p id="notice" role="status">Connexion…</p><button hidden id="login" class="gold">Connexion Google</button></section>
 <div hidden id="dashboard"><nav><button class="gold" id="create">＋ Nouveau contrat</button><a href="./stamp.html?v=4">Tampon externe</a><button id="logout">Déconnexion</button></nav><div id="stats"></div><section><input id="search" type="search" placeholder="Rechercher un nom ou un n° de contrat"><div id="rows"></div></section></div></div>
 <section id="admin-panel"><nav id="actions"><button id="import1">Importer · Locataire</button><button id="import2">Importer · 2ᵉ conducteur</button><button id="stamp">Cachet agence</button><button onclick="downloadPDF()">PDF</button></nav>
-<p id="progress" role="status">Importez une photo ou un PDF par conducteur, puis vérifiez les champs.</p>
+<p id="progress" role="status">Importez les documents de chaque conducteur séparément. Cliquez sur le cadre à droite d’un champ pour surligner la valeur.</p>
 <nav><label>Validité <select id="link-expiry-select"><option value="15">15 min</option><option value="60">1 h</option><option value="1440" selected>24 h</option><option value="10080">7 jours</option></select></label><label>ou jusqu’au <input id="deadline" type="datetime-local"></label><button id="issue" class="gold">Créer le lien</button></nav>
 <div id="link-result-container"><p>Lien créé · Partagez-le uniquement avec le signataire.</p><input id="short-link-result" readonly><button id="copy">Copier</button><a href="./">Mes contrats</a></div></section>
 <section id="client-panel"><div>Vérifiez les deux pages du contrat avant de signer.</div><button hidden id="download" class="gold" onclick="downloadPDF()">Télécharger ma copie</button></section>
-<dialog id="review"><h2></h2><p>Vérifiez les données. Un champ vide conserve la valeur actuelle.</p><form method="dialog"><div id="extracted"></div><details><summary>Texte reconnu</summary><pre></pre></details><nav><button value="cancel">Annuler</button><button value="apply" class="gold">Remplir le contrat</button></nav></form></dialog>
+<input id="scan-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
 <div id="signature-modal"><section><h2>Votre signature</h2><canvas id="modal-signature-pad"></canvas><nav><button onclick="closeSignatureModal()">Annuler</button><button onclick="clearSignature()">Effacer</button><button class="gold" onclick="saveSignature()">Valider</button></nav></section></div>
-<div id="pdf-wrapper" class="modern"><div class="a4-page" id="page-1">
+<div id="pdf-wrapper" class="modern inspection"><div class="a4-page" id="page-1">
 <div class="mast"><div><strong>BLACK IRIS CARS</strong><br>10, rue Ouarzazat, Hassan · Rabat</div><div>06 61 90 91 11 · 06 05 31 32 12<br>06 02 02 04 02</div></div><div class="brand"><div><svg width="235" height="38" viewBox="0 0 235 38"><path fill="#203d62" d="M3 34Q4 17 78 15Q137 -9 202 10L232 15 209 26 161 28Q219 13 162 7Q125 3 84 17L99 20Q21 19 3 34Z"/></svg><br>BLACK IRIS CAR</div><div>BLACK IRIS CAR<strong>Location de voitures　 كراء السيارات</strong><strong>Rent Car</strong><span>10, Rue Ouarzazat Hassan – Rabat<br>Tél. 06 61 90 91 11 · 06 05 31 32 12<br>06 02 02 04 02</span></div></div>
 <div class="number">Contrat de location <em>Nº <input class="data-input" aria-label="Numéro du contrat" id="num_contrat" maxlength="12"></em></div>
 <div class="grid"><div><h3>LE LOCATAIRE</h3><div data-fields="nom:NOM|prenom:PRÉNOM|date_naiss:DATE DE NAISSANCE|tel:TÉLÉPHONE|adresse:ADRESSE AU MAROC|cin:PASSEPORT / C.I.N. Nº|cin_date:DÉLIVRÉ LE|permis:PERMIS DE CONDUIRE Nº|permis_date:DÉLIVRÉ LE"></div></div>
 <div><h3>LE VÉHICULE EN LOCATION</h3><div data-fields="marque:MARQUE / MODÈLE|immatriculation:IMMATRICULATION"></div>
 <div class="fuel">CARBURANT　<label>Sans plomb<input type="radio" name="fuel" class="data-input" id="carb_sp"></label>　<label>Gasoil<input type="radio" name="fuel" class="data-input" id="carb_gas"></label></div>
 <h3 class="inset">ÉTAT DU VÉHICULE À LA LIVRAISON</h3><div class="three" data-fields="niveau:Carburant|radio_auto:Auto cassette|roue:Roue de secours"></div>
-<div class="vehicle"><div data-fields="km_dep:Km départ"></div><svg viewBox="0 0 174 102" width="164" height="100"><g stroke="#28496a" stroke-width="1.3" fill="none"><rect x="8" y="29" width="158" height="45" rx="15"/><path d="M18 32V71M53 30L64 39H118L132 30V73L118 64H64L53 73ZM64 39V64M118 39V64M46 32Q36 50 46 71M139 32Q149 51 139 71M92 30V39M92 64V73"/><g id="side"><path d="M10 25L14 17 45 13 65 3H115L137 14 160 17 164 25H143M122 25H51M30 25H10M56 14L69 6H89V14ZM94 6H113L128 14H94Z"/><circle cx="40" cy="21" r="8"/><circle cx="132" cy="21" r="8"/></g><use href="#side" transform="translate(0 102) scale(1 -1)"/></g></svg><div data-fields="km_ret:Km retour"></div></div></div>
+<div class="vehicle"><div data-fields="km_dep:Km départ"></div><svg id="inspection-car" aria-label="État du véhicule" viewBox="0 0 174 102" width="164" height="100"><g stroke="#28496a" stroke-width="1.3" fill="none"><rect x="8" y="29" width="158" height="45" rx="15"/><path d="M18 32V71M53 30L64 39H118L132 30V73L118 64H64L53 73ZM64 39V64M118 39V64M46 32Q36 50 46 71M139 32Q149 51 139 71M92 30V39M92 64V73"/><g id="side"><path d="M10 25L14 17 45 13 65 3H115L137 14 160 17 164 25H143M122 25H51M30 25H10M56 14L69 6H89V14ZM94 6H113L128 14H94Z"/><circle cx="40" cy="21" r="8"/><circle cx="132" cy="21" r="8"/></g><use href="#side" transform="translate(0 102) scale(1 -1)"/></g><g id="damage-points"></g></svg><div data-fields="km_ret:Km retour"></div></div><input class="data-input" id="damage" type="hidden"><div id="damage-help">Touchez le véhicule pour marquer un défaut. Touchez la croix pour l’effacer.</div></div>
 <div><h4>Le 2ᵉ conducteur déclaré</h4><div data-fields="nom_2:NOM – PRÉNOM|permis_2:PERMIS DE CONDUIRE|permis_date_2:DÉLIVRÉ LE"></div></div>
 <div class="notes" data-fields="obs_dep:Observation avant départ|obs_ret:Déclaration au retour|franchise:Franchise assurance"></div>
 <div data-fields="date_dep:Date et heure de départ|date_ret:Date et heure de retour|date_prol:Date de prolongement|veh_rendu:Véhicule rendu le|heure_rendu:Heure"></div>
@@ -120,7 +121,33 @@ document.addEventListener('input',e=>{
  if(rate||['total','acompte','prolong','autres'].includes(e.target.id))set('reste',num('total')+num('prolong')+num('autres')-num('acompte'))
  syncFields()
 })
+const car=document.getElementById('inspection-car'),damage=document.getElementById('damage')
+function paintDamage(points){
+ const layer=document.getElementById('damage-points')
+ layer.replaceChildren()
+ for(const [x,y] of points){
+ const mark=document.createElementNS('http://www.w3.org/2000/svg','path')
+ mark.setAttribute('d','M-4 -4L4 4M-4 4L4 -4')
+ mark.setAttribute('stroke','black')
+ mark.setAttribute('stroke-width','2.7')
+ mark.setAttribute('transform','translate('+x+' '+y+')')
+ layer.append(mark)
+ }
+}
+car.onclick=e=>{
+ if(document.body.classList.contains('client-mode')||damage.disabled)return
+ const points=JSON.parse(damage.value||'[]')
+ const r=car.getBoundingClientRect(),scale=Math.min(r.width/174,r.height/102)
+ const x=Math.round((e.clientX-r.left-r.width/2)/scale+87),y=Math.round((e.clientY-r.top-r.height/2)/scale+51)
+ if(x<0||x>174||y<0||y>102)return
+ const hit=points.findIndex(([a,b])=>Math.hypot(a-x,b-y)<9)
+ if(hit>=0)points.splice(hit,1);else points.push([x,y])
+ damage.value=JSON.stringify(points)
+ paintDamage(points)
+}
 function renderContract(payload){
+ document.getElementById('pdf-wrapper').classList.toggle('inspection',payload.version>=5)
+ paintDamage(JSON.parse(payload.d.damage||'[]'))
  document.getElementById('pdf-wrapper').classList.toggle('modern',payload.version>=4)
  document.getElementById('pdf-wrapper').style.display='flex'
  for(const field of document.querySelectorAll('.data-input')){
