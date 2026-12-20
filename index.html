@@ -1,15 +1,15 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Contrats • Black Iris Cars</title>
-<script type="module" crossorigin src="./assets/index-dKVt3spp.js"></script>
+<script type="module" crossorigin src="./assets/index-C2kqI5kE.js"></script>
 <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-CGguqr29.js">
-<link rel="modulepreload" crossorigin href="./assets/design-CFt3PxRv.js">
-<link rel="stylesheet" crossorigin href="./assets/design-q0ccLPzs.css">
+<link rel="modulepreload" crossorigin href="./assets/design-B6Ih8_6S.js">
+<link rel="stylesheet" crossorigin href="./assets/design-C7_HFn8q.css">
 <link rel="stylesheet" crossorigin href="./assets/index-BfbUEpOt.css">
 
 <body><header><a href="./">Black Iris Cars</a><span>Location / Rabat</span></header>
 <main><div id="desk"><section id="welcome"><small>ESPACE AGENCE</small><h1>Contrats de location</h1><p id="notice" role="status">Connexion…</p><button hidden id="login" class="gold">Connexion Google</button></section>
-<div hidden id="dashboard"><nav><button class="gold" id="create">＋ Nouveau contrat</button><a href="./stamp.html?v=4">Tampon externe</a><button id="logout">Déconnexion</button></nav><div id="stats"></div><section><input id="search" type="search" placeholder="Rechercher un nom ou un n° de contrat"><div id="rows"></div></section></div></div>
+<div hidden id="dashboard"><nav><button class="gold" id="create">＋ Nouveau contrat</button><a href="./stamp.html?v=4">Tampon externe</a><button id="logout">Déconnexion</button></nav><div id="resumeBar" hidden><strong id="resumeName"></strong> <button id="resume">Reprendre</button> <button id="discard">Effacer le brouillon</button></div><div id="stats"></div><section><input id="search" type="search" placeholder="Rechercher un nom ou un n° de contrat"><div id="rows"></div></section></div></div>
 <section id="admin-panel"><nav id="actions"><button id="import1">Importer · Locataire</button><button id="import2">Importer · 2ᵉ conducteur</button><button id="stamp">Cachet agence</button><button onclick="downloadPDF()">PDF</button></nav>
-<p id="progress" role="status">Importez les documents de chaque conducteur séparément. Cliquez sur le cadre à droite d’un champ pour surligner la valeur.</p>
+<small id="saved" role="status"></small><p id="progress" role="status">Importez les documents de chaque conducteur séparément. Cliquez sur le cadre à droite d’un champ pour surligner la valeur.</p>
 <nav><label>Validité <select id="link-expiry-select"><option value="15">15 min</option><option value="60">1 h</option><option value="1440" selected>24 h</option><option value="10080">7 jours</option></select></label><label>ou jusqu’au <input id="deadline" type="datetime-local"></label><button id="issue" class="gold">Créer le lien</button></nav>
 <div id="link-result-container"><p>Lien créé · Partagez-le uniquement avec le signataire.</p><input id="short-link-result" readonly><button id="copy">Copier</button><a href="./">Mes contrats</a></div></section>
 <section id="client-panel"><div>Vérifiez les deux pages du contrat avant de signer.</div><button hidden id="download" class="gold" onclick="downloadPDF()">Télécharger ma copie</button></section>
@@ -142,7 +142,7 @@ car.onclick=e=>{
  if(x<0||x>174||y<0||y>102)return
  const hit=points.findIndex(([a,b])=>Math.hypot(a-x,b-y)<9)
  if(hit>=0)points.splice(hit,1);else points.push([x,y])
- damage.value=JSON.stringify(points)
+ damage.value=JSON.stringify(points);window.dispatchEvent(new Event("contract-change"))
  paintDamage(points)
 }
 function renderContract(payload){
