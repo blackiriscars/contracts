@@ -6,7 +6,7 @@ jobs:
   scanner:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Verify published scanner dependencies
         run: |
           python3 - <<'PY'
@@ -24,3 +24,12 @@ jobs:
               print(path)
               assert path.is_file() and path.stat().st_size, path
           PY
+      - name: Signed-out stamp and real PDF import checks
+        timeout-minutes: 6
+        run: |
+          python -m venv "$RUNNER_TEMP/ocr"
+          source "$RUNNER_TEMP/ocr/bin/activate"
+          pip install playwright==1.56.0 reportlab==4.4.4 pillow==11.3.0
+          playwright install chromium
+          python -m http.server 8181 --bind 127.0.0.1 &
+          python .github/test_import.py
