@@ -1,0 +1,26 @@
+name: Check contract scanner
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify published scanner dependencies
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text()
+          main = Path(re.search(r'src="([^"]*assets/index-[^"]+\.js)"', html)[1])
+          scanner = main.parent / re.search(r'\./(scanner-[\w-]+\.js)', main.read_text())[1]
+          source = scanner.read_text()
+          assert main.name in source, 'Scanner must use the current contract parser'
+          files = [scanner.parent / p for p in re.findall(r'from\s*["\x27]\./([^"\x27]+)', source)]
+          files.extend(Path('vendor') / p for p in re.findall(r'`((?:ocr|pdf)/[\w.-]+\.js)`', source))
+          files.extend(Path('vendor/ocr') / (lang + '.traineddata.gz') for lang in ('fra','eng'))
+          for path in files:
+              print(path)
+              assert path.is_file() and path.stat().st_size, path
+          PY
