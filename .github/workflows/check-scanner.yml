@@ -30,6 +30,5 @@ jobs:
           python -m venv "$RUNNER_TEMP/ocr"
           source "$RUNNER_TEMP/ocr/bin/activate"
           pip install playwright==1.56.0 reportlab==4.4.4 pillow==11.3.0
-          playwright install chromium
           python -m http.server 8181 --bind 127.0.0.1 &
           python .github/test_import.py

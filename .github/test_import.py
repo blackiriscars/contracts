@@ -3,7 +3,7 @@ from reportlab.pdfgen.canvas import Canvas
 from PIL import Image,ImageDraw,ImageFont
 import io,base64
 with sync_playwright() as p:
- b=p.chromium.launch(args=['--no-sandbox'])
+ b=p.chromium.launch(channel="chrome",args=['--no-sandbox'])
  page=b.new_page()
  page.on('response',lambda r: print(r.status,r.url[:100]) if r.status>=400 else None)
  page.on('pageerror',lambda e: print(str(e)[:130]))
