@@ -15,8 +15,10 @@ def check_editor(page, root, script, stamp):
  const sync=(fromCache,pending,user)=>syncAgencyEditor({metadata:{fromCache,hasPendingWrites:pending}},owner,user);
  sync(true,false,owner);sync(false,true,owner);sync(false,false,{uid:'other'});
  if(document.querySelector('iframe')) throw Error('Unverified session');
- sync(false,false,owner); sync(false,false,owner);
+ bindStampButton({metadata:{fromCache:false,hasPendingWrites:false}},owner,{currentUser:owner});
  }""")
+ page.get_by_text('Tampon externe',exact=True).click()
+ assert page.url==root
  assert page.locator('#agency-editor').count()==1
  editor=page.frame_locator('#agency-editor')
  buf=io.BytesIO()
@@ -32,6 +34,10 @@ def check_editor(page, root, script, stamp):
   editor.locator('#save').click()
  data=download.value.path().read_bytes()
  assert data.startswith(b'%PDF') and len(data)>len(buf.getvalue())
+ editor.get_by_text('← Mes contrats').click()
+ assert page.locator('#agency-editor').count()==0
+ page.locator('#external-stamp').click()
+ assert page.locator('#agency-editor').count()==1
  page.evaluate('syncAgencyEditor(null)')
  assert page.locator('#agency-editor').count()==0
  print('Editor loading, placement, PDF export and access removal passed')
@@ -57,7 +63,7 @@ with sync_playwright() as p:
    c.drawString(40,700,'NOM TESTEXAMPLE PRENOM SAMIR '+ 'DOCUMENT TEST '*10)
    c.save()
   results=(page.evaluate("""async data=>{
-   const {scan}=await import('./assets/scanner-DNN_N6Db.js');
+   const {scan}=await import('./assets/scanner-agency2.js');
    let result=[],ctrl=new AbortController();
    try {await scan([new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'sample.pdf',{type:'application/pdf'})],ctrl.signal,()=>{},p=>result.push(p.text),(i,p)=>{if(p)result[i]=p.text},()=>0);return result}finally{ctrl.abort()}
   }""",base64.b64encode(buf.getvalue()).decode()))
@@ -68,4 +74,5 @@ with sync_playwright() as p:
  script=Path(re.search(r'assets/index-[\w-]+\.js',html)[0]).read_text()
  helper=script[script.rindex('function syncAgencyEditor('):]
  stamp=re.search(r'<div id="agency-stamp">.*?</div>',html,re.S)[0]
+ stamp+=re.search(r'<a id="external-stamp".*?</a>',html)[0]
  check_editor(b.new_page(),'http://127.0.0.1:8181/',helper,stamp)
