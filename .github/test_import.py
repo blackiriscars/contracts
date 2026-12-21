@@ -2,6 +2,40 @@ from playwright.sync_api import sync_playwright
 from reportlab.pdfgen.canvas import Canvas
 from PIL import Image,ImageDraw,ImageFont
 import io,base64
+from pathlib import Path
+import re
+def check_editor(page, root, script, stamp):
+ page.route(root, lambda route: route.fulfill(content_type='text/html',body='<body></body>'))
+ page.goto(root)
+ # Isolated rendering fixture, with no Firebase connection or production records.
+ page.set_content('<body>'+stamp+'</body>')
+ page.add_script_tag(content=script)
+ page.evaluate("""() => {
+ const owner={uid:'sample'};
+ const sync=(fromCache,pending,user)=>syncAgencyEditor({metadata:{fromCache,hasPendingWrites:pending}},owner,user);
+ sync(true,false,owner);sync(false,true,owner);sync(false,false,{uid:'other'});
+ if(document.querySelector('iframe')) throw Error('Unverified session');
+ sync(false,false,owner); sync(false,false,owner);
+ }""")
+ assert page.locator('#agency-editor').count()==1
+ editor=page.frame_locator('#agency-editor')
+ buf=io.BytesIO()
+ pdf=Canvas(buf)
+ pdf.drawString(100,600,'SAMPLE ONLY')
+ pdf.save()
+ editor.locator('#drop').wait_for()
+ next(f for f in page.frames if f.parent_frame).wait_for_load_state('load')
+ editor.locator('#file').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':buf.getvalue()})
+ editor.locator('#place').click(timeout=12000)
+ assert editor.locator('#seal').is_visible()
+ with page.expect_download(timeout=15000) as download:
+  editor.locator('#save').click()
+ data=download.value.path().read_bytes()
+ assert data.startswith(b'%PDF') and len(data)>len(buf.getvalue())
+ page.evaluate('syncAgencyEditor(null)')
+ assert page.locator('#agency-editor').count()==0
+ print('Editor loading, placement, PDF export and access removal passed')
+
 with sync_playwright() as p:
  b=p.chromium.launch(channel="chrome",args=['--no-sandbox'])
  page=b.new_page()
@@ -29,3 +63,9 @@ with sync_playwright() as p:
   }""",base64.b64encode(buf.getvalue()).decode()))
   assert 'TESTEXAMPLE' in ' '.join(results), 'Sample PDF not recognized'
   print('Passed scan=',scan)
+
+ html=Path('index.html').read_text()
+ script=Path(re.search(r'assets/index-[\w-]+\.js',html)[0]).read_text()
+ helper=script[script.rindex('function syncAgencyEditor('):]
+ stamp=re.search(r'<div id="agency-stamp">.*?</div>',html,re.S)[0]
+ check_editor(b.new_page(),'http://127.0.0.1:8181/',helper,stamp)
